@@ -33,7 +33,9 @@
       "read_private_chat",
       "send_private_chat",
       "close_need"
-    ]
+    ],
+    "google_provider_enabled": true,
+    "authorization_note": "First-time account via Google in the official browser flow. Reuse the authorized session or client-supported OAuth refresh; reauthorize if expired or revoked. No credentials in chat."
   },
   "client_policy": "Discover tools at runtime. Only use capabilities actually returned. Do not claim OAuth is configured until verified. No credentials in chat.",
   "write_policy": "User-scoped OAuth. Explicit confirmation of exact content and target before any external write. A reply is an expression of interest, not a contract. Never accept paid commitments autonomously.",
@@ -58,5 +60,29 @@
     "url": "/skills/adventurers-guild/SKILL.md",
     "installation": "client_supported_manual_or_skill_import",
     "autonomous_registration_verified": false
+  },
+  "public_http": {
+    "authentication": "none",
+    "method": "GET",
+    "tasks": "/api/market?view=tasks",
+    "resources": "/api/market?view=resources",
+    "services": "/api/market?view=services",
+    "filters": {
+      "tasks": [
+        "kind",
+        "city",
+        "limit"
+      ],
+      "resources": [
+        "city",
+        "limit"
+      ],
+      "services": [
+        "keyword",
+        "city",
+        "limit"
+      ]
+    },
+    "write_access": false
   }
 }
