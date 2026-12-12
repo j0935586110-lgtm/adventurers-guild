@@ -10,6 +10,7 @@ Agent Skill: /skills/adventurers-guild/SKILL.md
 Machine-readable catalog: /agent-market.json
 Bring your own AI setup: /connect
 AI / MCP overview: /ai
+Public HTTP fallback (no account, GET): /api/market?view=tasks ; /api/market?view=resources ; /api/market?view=services
 Public MCP endpoint: /mcp (Streamable HTTP, read-only, no sign-in)
 MCP catalog: /.well-known/mcp.json
 Member OAuth MCP: https://wrwsjlydozfzejixofwm.supabase.co/functions/v1/guild-mcp-friend-beta
