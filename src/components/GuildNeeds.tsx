@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowRight,Check,MessageCircle,Plus,Send,ShieldAlert,X} from 'lucide-react';
+import {ArrowRight,Check,MessageCircle,Plus,Search,Send,ShieldAlert,X} from 'lucide-react';
 import {useGuild} from './GuildProvider';
 import {TAIWAN_CITIES} from '../lib/marketplace';
 import {NEED_CATEGORIES,listPublishedNeeds,listMyNeeds,createNeedDraft,publishNeed,closeNeed,
@@ -15,13 +15,15 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
  const [initialPostPending,setInitialPostPending]=useState(()=>(new URLSearchParams(location.search).get('intent')==='post'||new URLSearchParams(location.search).get('post')==='1'));
  const [items,setItems]=useState<GuildNeed[]>([]);
  const [ownNeeds,setOwnNeeds]=useState<GuildNeed[]>([]);
- const [searchText,setSearchText]=useState('');
- const [searchCity,setSearchCity]=useState('');
- const [applied,setApplied]=useState({keyword:'',city:''});
+ const [searchText,setSearchText]=useState(()=>new URLSearchParams(location.search).get('q')?.slice(0,100)||'');
+ const [searchCity,setSearchCity]=useState(()=>{const v=new URLSearchParams(location.search).get('city')||'';return TAIWAN_CITIES.includes(v)?v:''});
+ const [filterKind,setFilterKind]=useState(()=>{const v=new URLSearchParams(location.search).get('kind')||'';return NEED_CATEGORIES.some(c=>c.value===v)?v:''});
+ const [applied,setApplied]=useState({keyword:searchText,city:searchCity});
+ const [searchError,setSearchError]=useState('');
  const searchSeq=useRef(0);
  const accountSeq=useRef(0);
  const [replies,setReplies]=useState<GuildNeedReply[]>([]);
- const [kind,setKind]=useState('');
+ const [kind,setKind]=useState(filterKind);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
@@ -54,11 +56,13 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
 
  const [reportReason,setReportReason]=useState('');
  const [myOpen,setMyOpen]=useState(()=>new URLSearchParams(location.search).get('intent')==='mine');
+ const [mineLoginPending,setMineLoginPending]=useState(myOpen);
+ useEffect(()=>{if(!authLoading&&mineLoginPending){setMineLoginPending(false);if(!user)onLogin();}},[authLoading,mineLoginPending,user?.id]);
  const selected=items;
  async function refresh(){
-  const seq=++searchSeq.current;setLoading(true);setError('');setItems([]);
+  const seq=++searchSeq.current;setLoading(true);setSearchError('');setItems([]);
   try{const data=await listPublishedNeeds({kind,keyword:applied.keyword,city:applied.city});if(seq===searchSeq.current)setItems(data);}
-  catch(e){if(seq===searchSeq.current)setError(e instanceof Error?e.message:'Could not load');}
+  catch{if(seq===searchSeq.current)setSearchError(t('暫時無法讀取任務，請重新整理。','Unable to load tasks. Try again.'));}
   finally{if(seq===searchSeq.current)setLoading(false);}
  }
  async function refreshReplies(){const seq=++accountSeq.current;if(!user){setReplies([]);setOwnNeeds([]);return;}
@@ -153,6 +157,12 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
   try{if(n.status==='draft')await publishNeed(n.id);else await closeNeed(n.id);await refresh();await refreshReplies();setNotice(t('任務狀態已更新。','Task status updated.'));}
   catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  }
+ function applySearch(keyword:string,city:string,category:string){
+  setKind(category);setApplied({keyword,city});
+  const url=new URL(location.href);
+  for(const [k,v] of [['q',keyword],['city',city],['kind',category]]){if(v)url.searchParams.set(k,v);else url.searchParams.delete(k);}
+  history.replaceState(null,'',url.pathname+url.search+url.hash);
+ }
  const matchesFor=(id:string)=>replies.filter(r=>r.need_id===id);
  return <section className="gn-section gh-container" aria-labelledby="gn-title">
   <div className="gn-top">
@@ -161,7 +171,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
     <p>{t('依關鍵字、地區或類型找到適合你的工作。','Search by keyword, location or category.')}</p>
    </div>
    <div className="gn-top-actions"><button className="gn-post" type="button" onClick={startPost}><Plus size={18}/>{t('我要發任務','Post a task')}</button>
-    {user&&<button type="button" className="gn-inbox-toggle" onClick={()=>{setMyOpen(!myOpen);void refreshReplies();}}>{t('我的任務／申請','My tasks / applications')} ({replies.length})</button>}
+    {user&&<button type="button" className="gn-inbox-toggle" aria-expanded={myOpen} onClick={()=>{setMyOpen(!myOpen);void refreshReplies();}}>{t('我的任務／申請','My tasks / applications')} ({replies.length})</button>}
    </div>
   </div>
   {notice&&<p className="gn-success" role="status"><Check size={16}/>{notice}<button onClick={()=>setNotice('')} aria-label="Close"><X size={14}/></button></p>}
@@ -185,27 +195,25 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
    })}
    <small>{t('接受合作後可在私人對話中選擇交換 LINE ID。雙方都有權不提供聯絡方式。','After acceptance, members can opt in to LINE exchange in private chat.')}</small>
   </div>}
-  <form className="gn-form" onSubmit={e=>{e.preventDefault();setApplied({keyword:searchText.trim(),city:searchCity});}}>
-   <label>{t('搜尋任務','Search tasks')}<input value={searchText} maxLength={100} onChange={e=>setSearchText(e.target.value)} placeholder={t('例如：網站、整理 Excel、兼職','Website, Excel, part-time')}/></label>
-   <label>{t('地區','Location')}<select value={searchCity} onChange={e=>setSearchCity(e.target.value)}><option value="">{t('所有地區','All locations')}</option>{TAIWAN_CITIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-   <div className="gn-inline-actions"><button type="submit" className="gn-outline">{t('搜尋','Search')}</button><button type="button" className="gn-outline" onClick={()=>{setSearchText('');setSearchCity('');setKind('');setApplied({keyword:'',city:''});}}>{t('清除篩選','Clear filters')}</button></div>
+  <form className="gn-form" role="search" aria-label={t('搜尋任務','Search tasks')} onSubmit={e=>{e.preventDefault();applySearch(searchText.trim(),searchCity,filterKind);}}>
+   <label>{t('關鍵字','Keyword')}<input name="q" autoComplete="off" type="search" value={searchText} maxLength={100} onChange={e=>setSearchText(e.target.value)} placeholder={t('網站、Excel、兼職…','Website, Excel, part-time…')}/></label>
+   <label>{t('任務類型','Category')}<select name="kind" value={filterKind} onChange={e=>setFilterKind(e.target.value)}><option value="">{t('全部類型','All categories')}</option>{NEED_CATEGORIES.map(c=><option key={c.value} value={c.value}>{t(c.zh,c.en)}</option>)}</select></label>
+   <label>{t('地區','Location')}<select name="city" value={searchCity} onChange={e=>setSearchCity(e.target.value)}><option value="">{t('所有地區','All locations')}</option>{TAIWAN_CITIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+   <div className="gn-inline-actions gn-search-actions"><button type="submit" className="gn-outline"><Search size={17} aria-hidden="true"/>{t('搜尋任務','Search')}</button><button type="button" className="gn-outline" onClick={()=>{setSearchText('');setSearchCity('');setFilterKind('');applySearch('','','');}}>{t('清除','Reset')}</button></div>
   </form>
-  <div className="gn-filters">
-   <button type="button" className={!kind?'active':''} onClick={()=>setKind('')}>{t('全部需求','All')}</button>
-   {NEED_CATEGORIES.map(c=><button key={c.value} type="button" className={kind===c.value?'active':''} onClick={()=>setKind(c.value)}>{t(c.zh,c.en)}</button>)}
-  </div>
+  <div className="gn-results-summary" role="status" aria-live="polite"><strong>{kind?catName(kind as NeedKind,lang):t('全部任務','All tasks')}</strong><span>{loading?t('讀取中…','Loading…'):searchError?t('讀取未完成','Unavailable'):t('顯示 '+selected.length+' 筆任務','Showing '+selected.length+' tasks')}</span></div>
   {loading?<p className="gn-empty">{t('正在讀取需求…','Loading requests…')}</p>:
-   selected.length===0?<div className="gn-empty"><MessageCircle size={31}/><h3>{t('目前沒有符合條件的公開任務','No matching public tasks')}</h3>
-    <p>{t('朋友測試版剛開始，歡迎成為第一個發布需求的人。','This beta is just getting started. Be the first to post a real request.')}</p>
+   searchError?<div className="gn-empty" role="alert"><h3>{searchError}</h3><button type="button" onClick={()=>void refresh()}>{t('重新讀取','Try again')}</button></div>:selected.length===0?<div className="gn-empty"><MessageCircle size={31}/><h3>{t('目前沒有符合條件的公開任務','No matching public tasks')}</h3>
+    <p>{applied.keyword||applied.city||kind?t('試試其他關鍵字，或清除篩選條件。','Try different keywords or reset filters.'):t('目前尚無公開任務，你可以先刊登需要完成的工作。','Post the first task when you need something done.')}</p>
     <button type="button" onClick={startPost}>{t('我要提出需求','Post a request')} <ArrowRight size={16}/></button>
    </div>:<div className="gn-grid">{selected.map(n=><article className="gn-card" key={n.id}>
     <span className="gn-type">{catName(n.kind,lang)}</span>
     <h3>{n.title}</h3><p className="gn-description">{n.description}</p>
     <div className="gn-meta">{n.city} · {new Date(n.created_at).toLocaleDateString(lang==='en'?'en-US':'zh-TW')}</div>
     <div className="gn-card-actions">{n.owner_id===user?.id?
-     <button type="button" className="gn-outline" onClick={async()=>{if(!confirm(t('確定結束刊登？','Close this listing?')))return;try{await closeNeed(n.id);await refresh();}catch(e){setError(String(e));}}}>{t('結束刊登','Close listing')}</button>:
+     <button type="button" className="gn-outline" disabled={busy} onClick={()=>void manageNeed(n)}>{t('結束刊登','Close listing')}</button>:
      <button type="button" className="gn-outline" onClick={()=>startReply(n)}>{replies.some(r=>r.need_id===n.id&&r.sender_id===user?.id)?t('查看我的申請','View my application'):t('申請接任務','Apply for task')} <ArrowRight size={15}/></button>}
-     {user&&n.owner_id!==user.id&&<button className="gn-report" title={t('檢舉這項需求','Report request')} type="button" onClick={()=>setReporting(n)}><ShieldAlert size={17}/></button>}
+     {user&&n.owner_id!==user.id&&<button className="gn-report" aria-label={t('檢舉這項任務','Report task')} title={t('檢舉這項需求','Report request')} type="button" onClick={()=>setReporting(n)}><ShieldAlert size={17}/></button>}
     </div>
    </article>)}</div>}
   {posting&&<div className="gn-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPosting(false);}}>
@@ -214,12 +222,12 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
     <h2>{t('發布你的任務','Post your task')}</h2>
     <p>{t('先寫清楚，再確認公開。任何文字都不會自行被 AI 發布。','Describe your need, then confirm. AI never publishes it without your approval.')}</p>
     <form className="gn-form" onSubmit={submitPost}>
-     <label>{t('需求類型','Category')}<select value={formKind} onChange={e=>setFormKind(e.target.value as NeedKind)}>
+     <label>{t('需求類型','Category')}<select name="task_kind" value={formKind} onChange={e=>setFormKind(e.target.value as NeedKind)}>
       {NEED_CATEGORIES.map(c=><option key={c.value} value={c.value}>{t(c.zh,c.en)}</option>)}
      </select></label>
-     <label>{t('一句話標題','One-line title')}<input required minLength={3} maxLength={140} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)} placeholder={t('例如：想找台北一起做網站的伙伴','e.g. Looking for a website project partner')}/></label>
-     <label>{t('詳細說明','Details')}<textarea required minLength={6} maxLength={1500} rows={4} value={draftDesc} onChange={e=>setDraftDesc(e.target.value)} placeholder={t('請填寫工作內容、預算或無償合作、截止時間、驗收條件。','Describe work, budget or unpaid cooperation, deadline and acceptance criteria.')}/></label>
-     <label>{t('地區','Location')}<select value={city} onChange={e=>setCity(e.target.value)}>{TAIWAN_CITIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+     <label>{t('一句話標題','One-line title')}<input name="title" autoComplete="off" required minLength={3} maxLength={140} value={draftTitle} onChange={e=>setDraftTitle(e.target.value)} placeholder={t('例如：想找台北一起做網站的伙伴','e.g. Looking for a website project partner')}/></label>
+     <label>{t('詳細說明','Details')}<textarea name="description" autoComplete="off" required minLength={6} maxLength={1500} rows={4} value={draftDesc} onChange={e=>setDraftDesc(e.target.value)} placeholder={t('請填寫工作內容、預算或無償合作、截止時間、驗收條件。','Describe work, budget or unpaid cooperation, deadline and acceptance criteria.')}/></label>
+     <label>{t('地區','Location')}<select name="task_city" value={city} onChange={e=>setCity(e.target.value)}>{TAIWAN_CITIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
      <label className="gn-consent"><input type="checkbox" required checked={agreed} onChange={e=>setAgreed(e.target.checked)}/>
       {t('我確認內容可以公開，不含電話、私人住址、Email 或私人照片。','I approve publishing this text and confirm it contains no personal contact details or private addresses.')}</label>
      <button className="gn-post" type="submit" disabled={busy||!agreed}>{busy?t('刊登中…','Publishing…'):t('確認公開刊登','Confirm and publish')}</button>
@@ -231,7 +239,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
     <h2>{t('申請接任務','Apply for task')}</h2><p>{responding.title}</p>
     <form className="gn-form" onSubmit={submitReply}>
      <label>{t('說明你的能力、預計完成時間與報價','Describe your skills, timeline and quote')}
-      <textarea required minLength={6} maxLength={1200} rows={4} value={replyMessage} onChange={e=>setReplyMessage(e.target.value)} placeholder={t('簡單介紹自己與想一起做的事（不需填電話）','Introduce yourself and what you hope to do (no phone number needed)')}/></label>
+      <textarea name="application" autoComplete="off" required minLength={6} maxLength={1200} rows={4} value={replyMessage} onChange={e=>setReplyMessage(e.target.value)} placeholder={t('簡單介紹自己與想一起做的事（不需填電話）','Introduce yourself and what you hope to do (no phone number needed)')}/></label>
      <button type="submit" className="gn-post" disabled={busy}>{t('送出接案申請','Send application')} <Send size={16}/></button>
     </form>
    </div></div>}
