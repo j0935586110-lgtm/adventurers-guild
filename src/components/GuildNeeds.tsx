@@ -29,7 +29,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
   return NEED_CATEGORIES.find(c=>c.value===selected)?.value||'cooperation';
  });
  const [draftTitle,setDraftTitle]=useState(()=>{
-  try{return (sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
+  try{return (sessionStorage.getItem('guild-need-draft-title')||sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
  });
  const [draftDesc,setDraftDesc]=useState(()=>{
   try{return (sessionStorage.getItem('guild-need-draft')||'').slice(0,1500);}catch{return '';}
@@ -80,7 +80,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
    const draft=await createNeedDraft(user.id,{kind:formKind,title:draftTitle.trim(),
      description:draftDesc.trim(),city});
    await publishNeed(draft.id);
-   try{sessionStorage.removeItem('guild-need-draft');}catch{}
+   try{sessionStorage.removeItem('guild-need-draft');sessionStorage.removeItem('guild-need-draft-title');}catch{}
    setNotice(t('需求已公開刊登。','Your request is now public.'));
    setPosting(false);setAgreed(false);setDraftTitle('');setDraftDesc('');
    await refresh();
