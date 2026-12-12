@@ -26,6 +26,7 @@ export default function GuildExchange(){
  const [status,setStatus]=useState('');
  const [busy,setBusy]=useState<number|null>(null);
  const [preview,setPreview]=useState(false);
+ const [importText,setImportText]=useState('');
  const now=Date.now();
  const draft={schema:'guild.exchange.draft/1',market:'TW',title:title.trim(),method,offered:offered.map(leg),requested:requested.map(leg),...(method==='auction'?{auction:{openingBidTwd:/^[1-9][0-9]*$/.test(bid)?Number(bid):0,endsAt:end&&Number.isFinite(Date.parse(end))?new Date(end).toISOString():''}}:{})};
  const valid=validateDraft(draft,now).ok;
@@ -45,9 +46,27 @@ export default function GuildExchange(){
   finally{setBusy(null);}
  }
  function handoff(){
-  if(!validateDraft(draft).ok||method==='auction'||summary.length>1500)return;
+  if(!validateDraft(draft).ok||method==='auction'||summary.length>1500||title.trim().length<3)return;
   try{sessionStorage.setItem('guild-need-draft',summary);sessionStorage.setItem('guild-need-draft-title',title.trim());location.assign('/matching?intent=post&post_need=cooperation');}
   catch{setStatus('無法保存草稿，請複製內容後自行發布。');}
+ }
+ function importDraft(){
+  if(busy!==null)return;
+  try{
+   if(importText.length>24000)throw Error('草稿過長。');
+   const d=JSON.parse(importText);
+   if(!validateDraft(d).ok)throw Error('草稿格式無效；請確認交換項目、標題、拍賣條件。');
+   const rows=(items:any[]):Row[]=>items.map(x=>({...row(seq.current++,x.type),description:typeof x.description==='string'?x.description:'',amount:x.type==='money'?String(x.amount):'',rights:x.type==='digital_asset'?x.rights:'license',url:x.type==='digital_asset'&&x.source?'https://github.com/'+x.source.repository+'/commit/'+x.source.commit:''}));
+   const importedOffered=rows(d.offered), importedRequested=rows(d.requested);
+   setTitle(d.title.trim());setMethod(d.method);setOffered(importedOffered);setRequested(importedRequested);
+   setBid(d.method==='auction'?String(d.auction.openingBidTwd):'');
+   if(d.method==='auction'){
+    const local=new Date(Date.parse(d.auction.endsAt));
+    const tz=local.getTimezoneOffset()*60000;
+    setEnd(new Date(local.getTime()-tz).toISOString().slice(0,16));
+   }else setEnd('');
+   setPreview(false);setStatus('已匯入草稿，尚未刊登。GitHub 來源須重新查核才能附加。');
+  }catch(e){setStatus(e instanceof Error?e.message:'草稿匯入失敗。');}
  }
  async function copy(){try{await navigator.clipboard.writeText(JSON.stringify(draft,null,2));setStatus('已複製交換草稿 JSON；沒有發布或付款。')}catch{setStatus('複製失敗，可從預覽手動選取。')}}
  function side(name:'offered'|'requested',rows:Row[]){
@@ -67,11 +86,12 @@ export default function GuildExchange(){
   <header><a href="/agent">冒險者公會 TAIWAN</a><nav><a href="/matching">公開委託</a> <a href="/agent">Agent 接入</a></nav></header>
   <p className="gex-kicker">HUMAN × AGENT / VALUE EXCHANGE</p><h1>你有什麼？<br/>你想換什麼？</h1>
   <p>技能、金錢、數位資產、二手物品都可以成為交換條件。先建立草稿，再由本人確認公開。</p>
+  <details className="gex-side"><summary>從 Agent 匯入交換草稿 JSON</summary><p>貼上 Agent 提供的 guild.exchange.draft/1 資料。匯入只填寫草稿，不會發布、接受交易或下載檔案。</p><label>Agent JSON<textarea aria-label="Agent JSON" value={importText} maxLength={24000} rows={5} onChange={e=>setImportText(e.target.value)}/></label><button type="button" disabled={!importText.trim()||busy!==null} onClick={importDraft}>匯入草稿</button></details>
   <div className="gex-title"><label>刊登標題<input value={title} maxLength={140} onChange={e=>{setTitle(e.target.value);setPreview(false)}} placeholder="例如：用網站模板換一個自動化工作流"/></label><label>交易方式<select value={method} onChange={e=>{setMethod(e.target.value as Method);setPreview(false)}}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label></div>
   <div className="gex-grid">{side('offered',offered)}{side('requested',requested)}</div>
   {method==='auction'&&<section className="gex-side"><p>拍賣目前只支援草稿，須提供單一數位或實體資產且不填希望得到的項目。尚無出價、結標或付款功能。</p><label>起標價<input inputMode="numeric" value={bid} onChange={e=>{setBid(e.target.value);setPreview(false)}}/></label><label>預計結束時間<input type="datetime-local" value={end} onChange={e=>{setEnd(e.target.value);setPreview(false)}}/></label></section>}
   <div className="gex-actions"><button type="button" disabled={!valid||busy!==null} onClick={()=>setPreview(true)}>檢查交換草稿</button><span>{valid?'草稿格式有效':'請填寫有效標題及交換條件；雙方不可同時為空。'}</span></div>
-  {preview&&valid&&<section className="gex-side"><h2>確認交換條件</h2><pre>{summary}</pre><button onClick={()=>void copy()}>複製給 Agent（JSON）</button><details><summary>查看機器可讀草稿</summary><pre>{JSON.stringify(draft,null,2)}</pre></details><p className="gex-muted">現有市場僅會收到文字版交換條件。這不是正式契約、資產託管或支付；GitHub 版本未經權利查核。公開前仍需會員登入及明確確認。</p><button type="button" disabled={method==='auction'||summary.length>1500} onClick={handoff}>帶入公開刊登表單</button>{summary.length>1500&&<p>內容超過現有刊登上限，請縮短。</p>}</section>}
+  {preview&&valid&&<section className="gex-side"><h2>確認交換條件</h2><pre>{summary}</pre><button onClick={()=>void copy()}>複製給 Agent（JSON）</button><details><summary>查看機器可讀草稿</summary><pre>{JSON.stringify(draft,null,2)}</pre></details><p className="gex-muted">現有市場僅會收到文字版交換條件。這不是正式契約、資產託管或支付；GitHub 版本未經權利查核。公開前仍需會員登入及明確確認。</p><button type="button" disabled={method==='auction'||summary.length>1500||title.trim().length<3} onClick={handoff}>帶入公開刊登表單</button>{summary.length>1500&&<p>內容超過現有刊登上限，請縮短。</p>}{title.trim().length<3&&<p>公開刊登標題至少需要三個字。</p>}</section>}
   {status&&<p role="status">{status}</p>}
  </main>
 }

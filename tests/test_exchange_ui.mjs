@@ -7,6 +7,9 @@ test('exchange UI is discoverable and validates the same core contract',()=>{
  assert.ok(read('src/components/GuildAgentMarket.tsx').includes('href="/exchange"'));
  const page=read('src/components/GuildExchange.tsx');
  assert.ok(page.includes('validateDraft(draft)'));
+ assert.ok(page.includes('validateDraft(d)'));
+ assert.ok(page.includes('Agent JSON'));
+ assert.ok(page.includes('GitHub 來源須重新查核'));
  assert.ok(page.includes('/api/github-asset?url='));
  assert.ok(page.includes('guild-need-draft-title'));
  assert.ok(page.includes("method==='auction'||summary.length>1500"));

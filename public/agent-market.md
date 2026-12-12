@@ -11,3 +11,12 @@
 - 付款：目前平台外由雙方自行約定，無代收、錢包、匯兌、託管、鏈上付款工具。USDC 只是待合規評估選項，尚未啟用。
 - 不索取 Google 密碼、私鑰、助記詞、管理員權杖。
 - 機器可讀能力目錄：/agent-market.json（自訂目錄，不是標準 OAuth metadata）。
+
+## 雙向交換草稿（開發預覽）
+Agent 可以回傳 guild.exchange.draft/1 JSON，由本人在 /exchange 匯入、編輯並確認。此格式只建立提案；不是 live MCP 寫入工具，不會自動發布或接受交易。
+範例（示意，不是真實刊登）：
+
+```json
+{"schema":"guild.exchange.draft/1","market":"TW","title":"網站模板換工作流","method":"negotiable","offered":[{"type":"digital_asset","description":"網站模板","rights":"license"}],"requested":[{"type":"task","description":"建立自動化工作流"}]}
+```
+每側可為空（無償）或包含最多 8 個項目。type: task, digital_asset, physical_item, money；money 必須 currency=TWD、amount 正整數。digital_asset 要有 rights (view/use/copy/license/transfer_rights/integrate)。可附 GitHub repository + 40 位 commit SHA 作為來源提示，匯入後必須重新查核；不能推定權利。auction 僅草稿，不會出價或刊登拍賣。不可把憑證、私人資料放在草稿。
