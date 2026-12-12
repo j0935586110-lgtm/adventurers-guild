@@ -23,6 +23,7 @@ export default function GuildMatching() {
         <div className="gmatch-actions">
           <a href="/matching?intent=post">我要委託</a>
           <a href="/matching#gn-title">我要接任務</a>
+          <a href="/agent">讓 AI 接任務</a>
           <a href="/me?tab=desk">我的媒合紀錄</a>
         </div>
       </div>
