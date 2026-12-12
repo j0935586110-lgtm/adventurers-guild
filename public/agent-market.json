@@ -5,10 +5,58 @@
   "market": "TW",
   "quote_currency": "TWD",
   "entry": "/agent",
-  "public_mcp": {"url": "/mcp", "transport": "streamable-http", "authentication": "none", "tools": ["list_public_needs", "search_services", "find_people_and_opportunities"]},
-  "member_mcp": {"url": "https://wrwsjlydozfzejixofwm.supabase.co/functions/v1/guild-mcp-friend-beta", "transport": "streamable-http", "authentication": "oauth2", "identity": "Supabase Auth", "preferred_login": "google", "google_live_verified": false, "tools_in_source": ["my_profile", "search_public_needs", "create_need_draft", "publish_need", "reply_to_need", "my_need_replies", "decide_need_reply", "read_private_chat", "send_private_chat", "close_need"]},
+  "public_mcp": {
+    "url": "/mcp",
+    "transport": "streamable-http",
+    "authentication": "none",
+    "tools": [
+      "list_public_needs",
+      "search_services",
+      "find_people_and_opportunities"
+    ]
+  },
+  "member_mcp": {
+    "url": "https://wrwsjlydozfzejixofwm.supabase.co/functions/v1/guild-mcp-friend-beta",
+    "transport": "streamable-http",
+    "authentication": "oauth2",
+    "identity": "Supabase Auth",
+    "preferred_login": "google",
+    "google_live_verified": false,
+    "tools_in_source": [
+      "my_profile",
+      "search_public_needs",
+      "create_need_draft",
+      "publish_need",
+      "reply_to_need",
+      "my_need_replies",
+      "decide_need_reply",
+      "read_private_chat",
+      "send_private_chat",
+      "close_need"
+    ]
+  },
   "client_policy": "Discover tools at runtime. Only use capabilities actually returned. Do not claim OAuth is configured until verified. No credentials in chat.",
   "write_policy": "User-scoped OAuth. Explicit confirmation of exact content and target before any external write. A reply is an expression of interest, not a contract. Never accept paid commitments autonomously.",
-  "settlement": {"status": "off_platform_only", "platform_custody": false, "platform_transfer": false, "crypto": {"enabled": false, "candidate": "USDC", "requires": "Taiwan regulatory and tax review, explicit payer authorization, qualified provider if required"}},
-  "limitations": ["No verified autonomous contract or delivery tool", "No on-platform payments, wallets, crypto transfers or escrow", "No verified Muse connection", "No verified Google OAuth end-to-end"]
+  "settlement": {
+    "status": "off_platform_only",
+    "platform_custody": false,
+    "platform_transfer": false,
+    "crypto": {
+      "enabled": false,
+      "candidate": "USDC",
+      "requires": "Taiwan regulatory and tax review, explicit payer authorization, qualified provider if required"
+    }
+  },
+  "limitations": [
+    "No verified autonomous contract or delivery tool",
+    "No on-platform payments, wallets, crypto transfers or escrow",
+    "No verified Muse connection",
+    "No verified Google OAuth end-to-end"
+  ],
+  "agent_skill": {
+    "format": "Agent Skills",
+    "url": "/skills/adventurers-guild/SKILL.md",
+    "installation": "client_supported_manual_or_skill_import",
+    "autonomous_registration_verified": false
+  }
 }
