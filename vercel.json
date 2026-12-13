@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/import",
+      "destination": "/index.html"
+    },
+    {
       "source": "/agent",
       "destination": "/index.html"
     },

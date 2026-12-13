@@ -84,5 +84,37 @@
       ]
     },
     "write_access": false
+  },
+  "listing_import": {
+    "url": "/import",
+    "schema": "guild.listing-import/1",
+    "authentication": "none_for_local_preview",
+    "sources": [
+      "104",
+      "chickpt",
+      "tasker",
+      "pro360",
+      "other"
+    ],
+    "kinds": [
+      "jobs",
+      "hiring",
+      "cooperation",
+      "support",
+      "resources"
+    ],
+    "fields": [
+      "schema",
+      "source",
+      "kind",
+      "title",
+      "description",
+      "city"
+    ],
+    "cost": "free_platform_import",
+    "raw_document_upload": false,
+    "auto_publish": false,
+    "scope": "user-owned, authorized text to task listing draft only",
+    "constraints": "No credentials, private contact details, URLs, third-party data or copied platform ratings. Agent processes user-provided exports. Review before posting. Existing membership required to publish."
   }
 }

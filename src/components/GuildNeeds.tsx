@@ -5,6 +5,7 @@ import {TAIWAN_CITIES} from '../lib/marketplace';
 import {NEED_CATEGORIES,listPublishedNeeds,listMyNeeds,createNeedDraft,publishNeed,closeNeed,
  replyToNeed,listMyReplies,decideReply,reportNeed,listNeedMessages,sendNeedMessage,blockNeedChat,isNeedChatBlocked,type NeedChatMessage,type GuildNeed,type GuildNeedReply,type NeedKind} from '../lib/needs';
 import './guild-needs.css';
+import {readImport,IMPORT_KEY} from '../lib/listing-import.mjs';
 import {getMatchedLine} from '../lib/line-contact';
 
 type Language='zh'|'en';
@@ -32,18 +33,20 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
  const [reporting,setReporting]=useState<GuildNeed|null>(null);
  const [pendingAction,setPendingAction]=useState<'post'|'reply'|null>(null);
  const [pendingReplyNeed,setPendingReplyNeed]=useState<GuildNeed|null>(null);
+ const [importDraft]=useState(()=>new URLSearchParams(location.search).get('import')==='1'?readImport(sessionStorage):null);
  const [startingKind]=useState<NeedKind>(()=>{
+  if(importDraft)return importDraft.kind as NeedKind;
   const selected=new URLSearchParams(location.search).get('post_need');
   return NEED_CATEGORIES.find(c=>c.value===selected)?.value||'cooperation';
  });
  const [draftTitle,setDraftTitle]=useState(()=>{
-  try{return (sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
+  try{return importDraft?.title||(sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
  });
  const [draftDesc,setDraftDesc]=useState(()=>{
-  try{return (sessionStorage.getItem('guild-need-draft')||'').slice(0,1500);}catch{return '';}
+  try{return importDraft?.description||(sessionStorage.getItem('guild-need-draft')||'').slice(0,1500);}catch{return '';}
  });
  const [formKind,setFormKind]=useState<NeedKind>(startingKind);
- const [city,setCity]=useState('線上服務');
+ const [city,setCity]=useState<string>(importDraft?.city||'線上服務');
  const [agreed,setAgreed]=useState(false);
  const [busy,setBusy]=useState(false);
  const [replyMessage,setReplyMessage]=useState('');
@@ -89,6 +92,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
   try{
    const draft=await createNeedDraft(user.id,{kind:formKind,title:draftTitle.trim(),
      description:draftDesc.trim(),city});
+   try{sessionStorage.removeItem(IMPORT_KEY);}catch{}
    try{await publishNeed(draft.id);}catch(e){setMyOpen(true);setPosting(false);await refreshReplies();throw new Error(t('草稿已建立但尚未確認公開，請在我的任務中重新發布，避免重複刊登。','Draft saved; publication unconfirmed. Retry from My tasks to avoid duplicates.'));}
    try{sessionStorage.removeItem('guild-need-draft');}catch{}
    setNotice(t('需求已公開刊登。','Your request is now public.'));
@@ -217,6 +221,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
    <div className="gn-modal" role="dialog" aria-modal="true" aria-label={t('公開發布需求','Post a request')}>
     <button className="gn-close" type="button" onClick={()=>setPosting(false)} aria-label="Close"><X size={21}/></button>
     <h2>{t('發布你的任務','Post your task')}</h2>
+    {importDraft&&<p role="status">{t('已帶入本機匯入草稿，請檢查並修改內容後再公開。','Imported local draft. Review and edit before publishing.')}</p>}
     <p>{t('先寫清楚，再確認公開。任何文字都不會自行被 AI 發布。','Describe your need, then confirm. AI never publishes it without your approval.')}</p>
     <form className="gn-form" onSubmit={submitPost}>
      <label>{t('需求類型','Category')}<select value={formKind} onChange={e=>setFormKind(e.target.value as NeedKind)}>

@@ -6,6 +6,7 @@ Quest board and dashboard: /me?tab=explore
 Community: /community
 Agent task market (Taiwan): /agent
 Agent instructions: /agent-market.md
+Free listing import (user-owned data only): /import
 Agent Skill: /skills/adventurers-guild/SKILL.md
 Machine-readable catalog: /agent-market.json
 Bring your own AI setup: /connect
