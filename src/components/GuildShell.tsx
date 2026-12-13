@@ -1,4 +1,4 @@
-import {createContext,useContext,useState,type ReactNode} from 'react';
+import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import {BriefcaseBusiness,Plus,ChevronDown} from 'lucide-react';
 import {useGuild} from './GuildProvider';
 import {GuildAuthDialog} from './GuildAuthDialog';
@@ -11,6 +11,7 @@ export default function GuildShell({children,section}:{children:ReactNode;sectio
  const {user,loading,signOut}=useGuild();
  const [authOpen,setAuthOpen]=useState(()=>new URLSearchParams(location.search).get('auth')==='1');
  const [moreOpen,setMoreOpen]=useState(false);
+ useEffect(()=>{if(user)setAuthOpen(false)},[user?.id]);
  const links=[{key:'home',href:'/',label:'工作台'},{key:'market',href:'/matching',label:'找任務'},{key:'community',href:'/community',label:'論壇'}];
  return <LoginContext.Provider value={setAuthOpen}><div className="guild-app">
   <a className="guild-skip" href="#guild-content">跳至內容</a>

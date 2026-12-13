@@ -22,3 +22,7 @@ test('legacy details only select explicit safe fields and reject invalid ids',()
  const s=read('src/components/GuildTaskDetail.tsx','utf8');
  assert.match(s,/idPattern\.test\(id\)/);assert.match(s,/neq\('client_id',LEGACY_DEMO_CLIENT_ID\)/);assert.match(s,/status\.eq\.posted,client_id\.eq\./);assert.doesNotMatch(s,/select\('\*'\)|balance_g_coin|\.rpc\(/);
 });
+
+test('services does not refer to removed local auth state',()=>{
+ const source=read('src/components/GuildChatHome.tsx','utf8');assert.doesNotMatch(source,/user&&auth|user\?\.id,auth/);assert.match(source,/const setAuth=useGuildShellLogin\(\)/);
+});

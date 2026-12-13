@@ -78,7 +78,7 @@ export default function GuildChatHome(){
   const scrollEnd=useRef<HTMLDivElement>(null);
   const t=(zh:string,en:string)=>lang==='en'?en:zh;
   useEffect(()=>{document.documentElement.lang=lang==='en'?'en':'zh-TW';},[lang]);
-  useEffect(()=>{if(user&&auth)setAuth(false);},[user?.id,auth]);
+
   useEffect(()=>{if(thread.length)scrollEnd.current?.scrollIntoView({behavior:'smooth',block:'end'});},[thread.length,busy]);
 
   async function search(request:string){
