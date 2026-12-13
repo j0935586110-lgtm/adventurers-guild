@@ -9,7 +9,7 @@
 - [Resources](/api/market?view=resources): anonymous GET
 - [Services](/api/market?view=services): anonymous GET
 - [Forum recent topics](/api/community?view=recent): anonymous GET
-- [Human workspace](/desk): own tasks and collaboration
+- [Human workspace](/): own tasks and collaboration
 - [Task board](/matching): browse and filter
 - [Free import](/import): authorized user-owned listing text to local draft
 - [Agent connection](/agent): member OAuth and client setup

@@ -1,0 +1,57 @@
+/* One shell across the Guild; historical content retains its business logic. */
+.guild-app{min-height:100dvh;background:var(--guild-bg);color:var(--guild-ink);font:15px/1.65 system-ui,"Noto Sans TC",sans-serif;color-scheme:dark}
+.guild-app *{box-sizing:border-box}
+.guild-app :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--guild-focus);outline-offset:3px}
+.guild-app :is(button,input,select,textarea){font-family:inherit}
+.guild-skip{position:fixed;top:6px;left:6px;z-index:1100;transform:translateY(-150%);padding:10px;background:var(--guild-accent);color:var(--guild-on-accent)}.guild-skip:focus{transform:none}
+.guild-shell-header{background:var(--guild-bg);border-bottom:1px solid var(--guild-line);position:sticky;top:0;z-index:30}
+.guild-shell-bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:22px;padding:12px 24px;min-height:65px}
+.guild-shell-brand{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--guild-ink);font-weight:750;font-size:18px;white-space:nowrap}
+.guild-shell-nav,.guild-shell-account{display:flex;gap:17px;align-items:center}.guild-shell-account{margin-left:auto;gap:12px}
+.guild-shell-nav>a,.guild-shell-nav button,.guild-shell-account-link{min-height:44px;display:inline-flex;align-items:center;gap:4px;font:inherit;font-weight:600;white-space:nowrap;text-decoration:none;color:var(--guild-muted);border:0;background:none;cursor:pointer;padding:0}
+.guild-shell-nav>a[aria-current=page]{color:var(--guild-accent);box-shadow:inset 0 -2px var(--guild-accent)}
+.guild-shell-primary{min-height:44px;display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;padding:8px 14px;border:1px solid var(--guild-accent);border-radius:7px;background:var(--guild-accent);color:var(--guild-on-accent);font-weight:750;text-decoration:none}
+.guild-more{position:relative}.guild-more-menu{position:absolute;top:100%;right:0;z-index:31;min-width:230px;padding:7px;background:var(--guild-panel);border:1px solid var(--guild-control-line);border-radius:8px;box-shadow:0 8px 24px #0005}
+.guild-more-menu :is(a,button){display:flex;width:100%;min-height:44px;align-items:center;padding:8px 12px;color:var(--guild-ink);text-decoration:none;border:0;background:none;border-radius:4px;text-align:left}
+.guild-more-menu :is(a,button):hover{background:var(--guild-raised)}
+.guild-shell-content{min-height:calc(100dvh - 145px);min-width:0}
+.guild-shell-footer{max-width:1120px;margin:auto;padding:18px 24px 28px;border-top:1px solid var(--guild-line);display:flex;gap:18px;flex-wrap:wrap;color:var(--guild-muted);font-size:13px}.guild-shell-footer a{color:var(--guild-muted);text-decoration:none}
+.guild-shell-footer a:first-of-type{margin-left:auto}
+.guild-app :is(.gmatch-root,.gam,.gm-root,.gc-root,.ga-root,.ca-site,.earn-page,.ch-site){min-height:0;background:transparent;color:var(--guild-ink);font-family:inherit}
+.guild-app .gdesk-main{max-width:1120px;padding:32px 24px;gap:24px}
+.guild-app .gdesk-intro h1{font-size:32px}
+.guild-app .gmatch-shell{max-width:1120px;padding:28px 24px 36px}
+.guild-app .gmatch-shell>h1,.guild-app .gam h1,.guild-app .gc-intro h1,.guild-app .ca-intro h1,.guild-app .earn-hero h1,.guild-app .ch-greeting h1{font-size:clamp(26px,4vw,34px);line-height:1.35;margin:0 0 10px;letter-spacing:-.02em;color:var(--guild-ink)}
+.guild-app .gam{padding:0 max(24px,calc((100vw - 1072px)/2))}
+.guild-app .gam-hero{padding:28px 0 20px}
+.guild-app .gam .gam-kicker{display:none}
+.guild-app :is(.gm-shell,.gc-shell,.ga-shell){max-width:1120px;padding-inline:24px}
+.guild-app .gm-root{--gm-green:var(--guild-accent);--gm-ink:var(--guild-ink);--gm-muted:var(--guild-muted);--gm-bg:var(--guild-bg);--gm-line:var(--guild-line)}
+.guild-app .gc-root{--gc-green:var(--guild-accent);--gc-ink:var(--guild-ink);--gc-line:var(--guild-line)}
+.guild-app .ga-root{--green:var(--guild-accent);--ink:var(--guild-ink);--line:var(--guild-line)}
+.guild-app :is(.gm-profile,.gm-stats>div,.gm-edit,.gm-card,.gc-aside,.gc-main,.ca-connect-box,.ca-setup,.ca-bottom-note,.earn-section,.earn-job,.earn-platform){background:var(--guild-panel);border-color:var(--guild-line);color:var(--guild-ink)}
+.guild-app :is(.gm-avatar,.gm-tags span,.gm-links a,.gm-line-editor,.gc-aside>button:hover,.gc-aside>.chosen,.ca-copyline,.ca-platform-detail pre,.ca-connection-status,.earn-notice){background:var(--guild-raised);border-color:var(--guild-line);color:var(--guild-ink)}
+.guild-app :is(.gm-profile-title p,.gm-overline,.gm-stats small,.gm-stats span,.gm-edit p,.gm-note,.gm-edit label,.gm-card p,.gm-repo-info,.gm-footer,.gm-loading,.gm-empty p,.gm-line-status,.gc-label,.gc-intro p,.gc-aside>strong,.gc-aside>button,.gc-aside small,.gc-aside-note,.gc-tiny,.gc-topic-meta,.gc-post-header small,.gc-reply p,.gc-empty,.gc-footer,.ca-overline,.ca-intro p,.ca-label,.ca-connect-box>p,.ca-platform-detail>p,.ca-platform-detail label,.ca-bottom-note p,.ca-bottom-note small,.earn-kicker,.earn-hero p,.earn-section-head p,.earn-job p,.earn-job small,.earn-credits,.earn-form label,.earn-mine p,.earn-next p,.earn-platform small,.earn-zip-label){color:var(--guild-muted)}
+.guild-app :is(.gm-root a,.gm-stats svg,.gc-back,.gc-footer a,.gc-topic:hover .gc-topic-title,.ca-setup-actions a,.ca-bottom-note svg,.earn-job .earn-source,.earn-job>a,.earn-platform span){color:var(--guild-accent)}
+.guild-app :is(.gc-topic-title,.gc-post-header,.gc-post-body,.ca-section-title,.ca-platform-detail h3,.ca-bottom-note strong,.earn-section-head h2,.earn-job h3,.earn-next,.ca-copyline code){color:var(--guild-ink)}
+.guild-app :is(.gc-primary,.gm-btn,.gm-tabs .gm-active,.ca-copyline button,.ca-setup-actions button,.ca-platforms button.selected,.earn-chip.active,.earn-submit){background:var(--guild-accent);color:var(--guild-on-accent)!important;border-color:var(--guild-accent)}
+.guild-app :is(.gc-outline,.gm-tabs button:not(.gm-active),.gm-mini-btn,.ca-prompt-copy,.ca-platforms button:not(.selected),.ca-scope button,.earn-chip:not(.active)){background:var(--guild-panel);color:var(--guild-ink)!important;border-color:var(--guild-control-line)}
+.guild-app :is(.gm-edit input,.gc-search,.gc-search input,.ca-copyline,.earn-form input,.earn-form textarea,.earn-zip-label input){background:var(--guild-inset);color:var(--guild-ink);border-color:var(--guild-control-line)}
+.guild-app :is(.gc-intro,.ca-intro,.earn-hero){background:transparent;color:var(--guild-ink);border:0;border-bottom:1px solid var(--guild-line);border-radius:0;padding:20px 0;margin-top:0;box-shadow:none}
+.guild-app .gc-intro::after{display:none}
+.guild-app .gc-intro h1 span{color:var(--guild-ink)}
+.guild-app :is(.gm-error,.gc-error,.earn-error){background:var(--guild-error-bg);color:var(--guild-error-ink);border-color:var(--guild-line)}
+.guild-app .gm-pill{background:var(--guild-raised);color:var(--guild-muted)}
+.guild-app :is(.gm-verified,.gm-posted,.gm-published,.earn-success){background:var(--guild-success-bg);color:var(--guild-success-ink)}
+.guild-app :is(.gm-accepted,.gm-submitted,.ca-scope button.selected){background:var(--guild-raised);color:var(--guild-accent);border-color:var(--guild-accent)}
+.guild-app .gm-tabs button,.guild-app .ca-platforms button,.guild-app .ca-scope button{min-height:44px}
+.guild-app .ch-site{--green:var(--guild-accent);--deep:var(--guild-ink);--ink:var(--guild-ink);--muted:var(--guild-muted);--line:var(--guild-line);--cream:var(--guild-bg)}
+.guild-app .ch-guild-gate{background:transparent;color:var(--guild-ink);border:0;box-shadow:none;min-height:0;max-width:1120px;width:100%;margin:auto;padding:22px 24px 0}
+.guild-app .ch-guild-gate::before,.guild-app .ch-guild-gate::after{display:none}
+.guild-app .ch-gate-text strong{color:var(--guild-ink);font-size:24px}.guild-app .ch-gate-text span{color:var(--guild-muted)}
+.guild-app :is(.ch-board-panel,.ch-quick-action,.ch-bubble,.ch-composer,.ch-board-item){background:var(--guild-panel);color:var(--guild-ink);border-color:var(--guild-line);box-shadow:none}
+.guild-app .ch-main{align-items:flex-start}.guild-app .ch-main :is(input,textarea){color:var(--guild-ink);background:var(--guild-inset)}
+.guild-app .gh-dialog{color-scheme:light}
+.guild-document{max-width:1120px;margin:auto;padding:28px 24px 38px;min-height:400px;color:var(--guild-ink)}
+.guild-document h1{font-size:32px;line-height:1.35;margin:0 0 16px}.guild-document h2{font-size:22px}.guild-document p{color:var(--guild-muted);max-width:85ch}.guild-document a{color:var(--guild-accent);overflow-wrap:anywhere}.guild-document article{padding:20px;border:1px solid var(--guild-line);background:var(--guild-panel);border-radius:8px;margin:16px 0}.guild-document img{max-width:100%;height:auto}.guild-document pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--guild-inset);padding:14px}.guild-document [id]{scroll-margin-top:120px}
+@media(max-width:700px){.guild-shell-bar{padding:10px 16px;gap:8px;flex-wrap:wrap}.guild-shell-brand{font-size:16px}.guild-shell-nav{order:3;width:100%;justify-content:space-between;gap:10px}.guild-shell-nav>a,.guild-shell-nav button{font-size:14px;min-height:40px}.guild-shell-account{gap:10px}.guild-shell-primary{padding:8px 11px}.guild-more-menu{right:0}.guild-app :is(.gdesk-main,.gmatch-shell,.gm-shell,.gc-shell,.ga-shell,.guild-document){padding-inline:16px}.guild-app .gam{padding-inline:16px}.guild-shell-footer{padding:14px 16px 20px}.guild-app .gdesk-main{padding-top:24px}}

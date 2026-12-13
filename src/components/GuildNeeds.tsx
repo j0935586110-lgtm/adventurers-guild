@@ -22,7 +22,7 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
  const searchSeq=useRef(0);
  const accountSeq=useRef(0);
  const [replies,setReplies]=useState<GuildNeedReply[]>([]);
- const [kind,setKind]=useState('');
+ const [kind,setKind]=useState(()=>{const k=new URLSearchParams(location.search).get('kind')||'';return NEED_CATEGORIES.some(c=>c.value===k)?k:'';});
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
  const [searchError,setSearchError]=useState('');

@@ -126,7 +126,7 @@
     "constraints": "No credentials, private contact details, URLs, third-party data or copied platform ratings. Agent processes user-provided exports. Review before posting. Existing membership required to publish."
   },
   "human_workspace": {
-    "url": "/desk",
+    "url": "/",
     "scope": "Human review, personal listings, applications and matched private chat",
     "forum": "/community",
     "forum_identity": "separate NodeBB authorization; no verified account mapping"
@@ -138,7 +138,7 @@
     "discover": "/agent-market.json",
     "prefer": "public_mcp_if_supported_else_public_http_else_web_ui",
     "public_read_requires_login": false,
-    "human_login": "/desk",
+    "human_login": "/",
     "member_actions": "/agent",
     "forum": "/community",
     "forum_write_auth": "separate_nodebb_user_login",

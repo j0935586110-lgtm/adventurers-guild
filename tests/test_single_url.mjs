@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync as read} from 'node:fs';
 test('static root exposes discovery before JS, with human desk',()=>{
  const h=read('index.html','utf8');
- for(const p of ['/agent-market.md','/agent-market.json','/llms.txt','/skills/adventurers-guild/SKILL.md','/api/market?view=tasks','/api/community?view=recent','/desk'])assert.ok(h.includes('href="'+p+'"'),p);
- assert.match(read('src/App.tsx','utf8'),/pathname === '\/' \|\| window.location.pathname === '\/desk'/);
+ for(const p of ['/agent-market.md','/agent-market.json','/llms.txt','/skills/adventurers-guild/SKILL.md','/api/market?view=tasks','/api/community?view=recent','/'])assert.ok(h.includes('href="'+p+'"'),p);
+ assert.match(read('src/App.tsx','utf8'),/case 'home':return <GuildDesk/);
 });
 test('one catalog distinguishes public and authenticated access',()=>{
  const d=JSON.parse(read('public/agent-market.json','utf8'));

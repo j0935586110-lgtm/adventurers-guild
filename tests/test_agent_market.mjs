@@ -17,7 +17,7 @@ test('payment is not operational and OAuth unverified',()=>{
 });
 test('agent page discoverable and reuses existing sign-in',()=>{
  assert.ok(JSON.parse(read('vercel.json')).rewrites.some(x=>x.source==='/agent'&&x.destination==='/index.html'));
- assert.ok(read('src/App.tsx').includes("'/agent' ? <GuildAgentMarket"));
+ assert.ok(read('src/App.tsx').includes("case 'agent':return <GuildAgentMarket"));
  assert.ok(read('public/llms.txt').includes('/agent-market.json'));
  assert.ok(read('src/components/GuildAgentMarket.tsx').includes('signInWithGoogle'));
 });

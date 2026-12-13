@@ -1,11 +1,11 @@
+import {useGuildShellLogin} from './GuildShell';
 import React, {useEffect, useRef, useState} from 'react';
 import {ArrowRight, Bot, BriefcaseBusiness, CheckCircle2, PlusCircle, Bell, ChevronDown, Compass, Github, LogIn, Menu, MessageCircle, Send, ShieldCheck, Sparkles, UserRound, X, Swords, ScrollText, ChevronRight} from 'lucide-react';
 import {useGuild} from './GuildProvider';
-import {AuthLanguageContext, GuildAuthDialog} from './GuildAuthDialog';
+import {AuthLanguageContext} from './GuildAuthDialog';
 import {listPublishedNeeds, createNeedDraft, publishNeed, replyToNeed, type GuildNeed, type NeedKind} from '../lib/needs';
 import {searchServices, sendInquiry, type GuildService} from '../lib/marketplace';
 import GuildBulletin from './GuildBulletin';
-import GuildBottomNav from './GuildBottomNav';
 import {supabase} from '../lib/supabase';
 import {LEGACY_DEMO_CLIENT_ID} from '../lib/quest-visibility';
 import './guild-chat-home.css';
@@ -36,7 +36,7 @@ function short(v:string,n=280){return v.length>n?v.slice(0,n)+'…':v;}
 export default function GuildChatHome(){
   const {user,signOut}=useGuild();
   const [lang,setLang]=useState<Lang>(()=>new URLSearchParams(location.search).get('lang')==='en'?'en':'zh');
-  const [auth,setAuth]=useState(()=>new URLSearchParams(location.search).get('auth')==='1');
+  const setAuth=useGuildShellLogin();
   const [menu,setMenu]=useState(false);
   const [boardOpen,setBoardOpen]=useState(false);
   const [boardTasks,setBoardTasks]=useState<Quest[]>([]);
@@ -190,25 +190,13 @@ export default function GuildChatHome(){
   }
   const starter=['我想賺錢','我想找一起創業的夥伴','我想看看有報酬的任務'];
   return <AuthLanguageContext.Provider value={lang}><div className="ch-site">
-    <header className="ch-header">
-      <a className="ch-brand" href="/" aria-label={t('冒險者公會首頁','Guild home')}><span className="ch-mark"><Swords size={22} strokeWidth={1.9}/></span><span>{t('冒險者公會','Adventurers Guild')}</span></a>
-      <nav className={'ch-nav '+(menu?'ch-nav-open':'')} aria-label={t('網站選單','Site navigation')}>
-        <button type="button" className="ch-nav-board" onClick={()=>{setBoardOpen(!boardOpen);setMenu(false)}}>{t('任務布告欄','Quest board')}</button>
-        <a href="/matching">{t('委託／接任務','Match tasks')}</a><a href="/earn">{t('我要賺錢','Earn')}</a><a href="#guild-discovery">{t('探索','Explore')}</a><a href="/community">{t('論壇','Forum')}</a><a href="/me?tab=desk">{t('我的工作台','My workspace')}</a><a href="/ai">AI / MCP</a>
-      </nav>
-      <div className="ch-actions">
-        {!user?<button className="ch-login" type="button" onClick={()=>setAuth(true)}>{t('登入／註冊','Sign in')}</button>
-          :<a className="ch-login" href="/me"><UserRound size={16}/>{t('我的會員','Account')}</a>}
-        <button className="ch-language" type="button" onClick={()=>setLang(lang==='zh'?'en':'zh')}>{lang==='zh'?'EN':'中文'}</button>
-        <button className="ch-menu" type="button" aria-expanded={menu} aria-label={t('開啟選單','Open menu')} onClick={()=>setMenu(!menu)}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
-      </div>
-    </header>
+
     <section className="ch-guild-gate" aria-label={t('冒險者公會大廳','Adventurers Guild hall')}>
-      <div className="ch-gate-medallion" aria-hidden="true"><Swords size={28} strokeWidth={1.7}/></div>
+
       <div className="ch-gate-text">
-        <small>THE ADVENTURERS GUILD</small>
-        <strong>{t('冒險者公會','Adventurers Guild')}</strong>
-        <span>{t('帶著目標而來，找到並肩完成任務的夥伴。','Come with a quest. Find allies to complete it.')}</span>
+        <small>服務市場</small>
+        <strong>{t('服務與合作','Services and collaboration')}</strong>
+        <span>{t('搜尋現有服務及合作需求。','Search services and collaboration requests.')}</span>
       </div>
       <div className="ch-gate-actions">
         <button type="button" className="ch-board-button" onClick={()=>setBoardOpen(!boardOpen)} aria-expanded={boardOpen} aria-controls="guild-quest-board">
@@ -230,7 +218,7 @@ export default function GuildChatHome(){
       <div className="ch-center">
         {!thread.length&&<section className="ch-greeting">
           <div className="ch-avatar"><Sparkles size={23}/></div>
-          <h1>{t('找人、找事、找機會。','Find people, tasks and opportunities.')}</h1>
+          <h1>{t('搜尋服務','Search services')}</h1>
           <p>{t('說出你需要什麼，或你能提供什麼。','Describe what you need or what you can offer.')}</p>
           <a className="ch-greeting-agent" href="/connect"><Bot size={15}/>{t('想用自己的 GPT、Gemini、Claude 或 OpenCode？','Using your own GPT, Gemini, Claude or OpenCode?')} <ArrowRight size={14}/></a>
         </section>}
@@ -293,8 +281,8 @@ export default function GuildChatHome(){
         <GuildBulletin onReply={need=>{setReplyTo(need);setReplyText('');if(!user)setAuth(true);requestAnimationFrame(()=>document.querySelector('.ch-draft')?.scrollIntoView({block:'center',behavior:'smooth'}));}} onInquiry={contactService} onPublish={()=>{setShowPublishOptions(true);setTimeout(()=>document.getElementById('guild-publish-options')?.scrollIntoView({block:'center',behavior:'smooth'}),0);}} isSignedIn={!!user}/>
       </div>
     </main>
-    <GuildBottomNav active="explore" onPost={()=>{setShowPublishOptions(true);setTimeout(()=>document.getElementById('guild-publish-options')?.scrollIntoView({block:'center',behavior:'smooth'}),0);}}/>
-    <footer className="ch-footer"><a href="/community">{t('論壇','Community')}</a><a href="/me">{t('會員中心','My profile')}</a><a href="/ai">MCP</a><span>{t('沒有真實資料就不顯示結果','No fabricated listings')}</span></footer>
-    {auth&&<GuildAuthDialog onClose={()=>setAuth(false)}/>}
+
+
+
   </div></AuthLanguageContext.Provider>;
 }

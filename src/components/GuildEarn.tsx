@@ -1,10 +1,10 @@
+import {useGuildShellLogin} from './GuildShell';
 import React, {useEffect, useState} from 'react';
 import {ArrowLeft, ArrowUpRight, BriefcaseBusiness, CheckCircle2, Search, ShieldCheck, Store, Bot} from 'lucide-react';
 import {useGuild} from './GuildProvider';
-import {AuthLanguageContext, GuildAuthDialog} from './GuildAuthDialog';
+import {AuthLanguageContext} from './GuildAuthDialog';
 import {publishService, listMyServices, type GuildService} from '../lib/marketplace';
 import './guild-earn.css';
-import GuildBottomNav from './GuildBottomNav';
 
 type TaiwanJob = {title:string;company:string;city:string;employmentType:string;description:string;salaryType:string;minSalary:number|null;maxSalary:number|null;updatedAt:string;deadline:string;source:string;applicationLink:string};
 const districts=[['104','台北中山'],['220','新北板橋'],['407','台中西屯'],['807','高雄三民']] as const;
@@ -39,7 +39,7 @@ export default function GuildEarn(){
   const [taiwanError,setTaiwanError]=useState('');
   const [busy,setBusy]=useState(true);
   const [error,setError]=useState('');
-  const [showAuth,setShowAuth]=useState(false);
+  const setShowAuth=useGuildShellLogin();
   const [businessName,setBusinessName]=useState('');
   const [title,setTitle]=useState('AI Agent、MCP 與電腦維運自動化整合');
   const [description,setDescription]=useState('協助企業評估與導入 AI Agent、MCP 工具整合、遠端電腦維運及 Excel 報價自動化。實際範圍、交付與費用須逐案確認。');
@@ -88,7 +88,7 @@ export default function GuildEarn(){
     finally{setPublishing(false);}
   };
   return <AuthLanguageContext.Provider value="zh"><div className="earn-page">
-    <header className="earn-header"><a href="/" className="earn-back"><ArrowLeft size={17}/> 冒險者公會</a><span>真實工作機會與服務上架</span><a href="/connect"><Bot size={16}/> AI 接入</a></header>
+
     <main className="earn-shell">
       <section className="earn-hero"><span className="earn-kicker">YOUR FIRST REAL QUEST</span><h1>我想賺錢，從哪裡開始？</h1><p>先找可申請的真實遠端職缺，再把自己的能力上架，讓其他人有機會找到你。所有申請及公開發布都由你決定。</p></section>
       <section className="earn-section" aria-label="台灣工作與接案平台">
@@ -126,6 +126,6 @@ export default function GuildEarn(){
         {!!mine.length&&<div className="earn-mine"><h3>我的服務（{mine.length}）</h3>{mine.slice(0,8).map(m=><p key={m.id}><ShieldCheck size={15}/>{m.title} · {m.status==='published'?'已公開':'草稿'}</p>)}</div>}
       </section>
       <section className="earn-next"><BriefcaseBusiness size={21}/><div><strong>接到任務之後</strong><p>可使用既有的 GPT、Gemini、Claude、Hermes 和 J1 協助分析、實作及保留成果證據；本頁尚未提供自動投遞、代接案、代收款或 J1 自動執行。</p></div><a href="/connect">連接我的 AI <ArrowUpRight size={15}/></a></section>
-    </main><GuildBottomNav/>{showAuth&&<GuildAuthDialog onClose={()=>setShowAuth(false)}/>}
+    </main>
   </div></AuthLanguageContext.Provider>;
 }

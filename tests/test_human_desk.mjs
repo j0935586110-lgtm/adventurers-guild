@@ -21,6 +21,6 @@ test('forum uses actual public NodeBB gateway with honest loading and failure',(
 });
 test('workspace is a real SPA route and discoverable',()=>{
  assert.ok(JSON.parse(read('vercel.json','utf8')).rewrites.some(r=>r.source==='/desk'));
- assert.match(read('src/App.tsx','utf8'),/\(window\.location\.pathname === '\/' \|\| window\.location\.pathname === '\/desk'\) \? <GuildDesk/);
- assert.match(read('src/components/GuildMatching.tsx','utf8'),/href="\/desk">我的工作台/);
+ assert.match(read('src/App.tsx','utf8'),/case 'home':return <GuildDesk/);
+ assert.match(read('src/components/GuildShell.tsx','utf8'),/href:'\/',label:'工作台'/);
 });
