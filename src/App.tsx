@@ -13,6 +13,6 @@ import GuildDesk from './components/GuildDesk';
 
 export default function App() {
   return <GuildProvider>
-    {window.location.pathname === '/desk' ? <GuildDesk /> : window.location.pathname === '/agent' ? <GuildAgentMarket /> : window.location.pathname === '/import' ? <GuildImport /> : window.location.pathname === '/oauth/consent' ? <OAuthConsent /> : window.location.pathname.startsWith('/community') ? <GuildCommunity /> : window.location.pathname === '/earn' ? <GuildEarn /> : window.location.pathname === '/ai' ? <GuildAiHub /> : window.location.pathname === '/connect' ? <GuildAgentConnect /> : (window.location.pathname === '/me' || window.location.pathname.startsWith('/adventurers/')) ? <GuildMemberHub /> : window.location.pathname === '/legacy' ? <GuildChatHome /> : <GuildMatching />}
+    {(window.location.pathname === '/' || window.location.pathname === '/desk') ? <GuildDesk /> : window.location.pathname === '/agent' ? <GuildAgentMarket /> : window.location.pathname === '/import' ? <GuildImport /> : window.location.pathname === '/oauth/consent' ? <OAuthConsent /> : window.location.pathname.startsWith('/community') ? <GuildCommunity /> : window.location.pathname === '/earn' ? <GuildEarn /> : window.location.pathname === '/ai' ? <GuildAiHub /> : window.location.pathname === '/connect' ? <GuildAgentConnect /> : (window.location.pathname === '/me' || window.location.pathname.startsWith('/adventurers/')) ? <GuildMemberHub /> : window.location.pathname === '/legacy' ? <GuildChatHome /> : <GuildMatching />}
   </GuildProvider>;
 }

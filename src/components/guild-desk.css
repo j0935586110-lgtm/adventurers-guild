@@ -35,3 +35,5 @@
 .gdesk-tools a{min-height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--guild-muted);font-size:13px;text-decoration:none}
 @media(max-width:520px){.gdesk-header{padding:12px 16px;flex-wrap:wrap}.gdesk-header nav{gap:14px;font-size:13px}.gdesk-main{padding:24px 16px;gap:23px}.gdesk-actions{gap:9px}.gdesk-action{padding:14px 11px;gap:8px;align-items:flex-start}.gdesk-action>svg:last-child{display:none}.gdesk-action>svg:first-child{width:18px;height:18px;margin-top:4px}.gdesk-action strong{font-size:16px}.gdesk-action small{font-size:12px}.gdesk .gn-inbox{padding:12px}}
 @media(max-width:340px){.gdesk-actions{grid-template-columns:1fr}.gdesk-header nav{gap:9px}}
+
+.gdesk-share{margin-top:14px;padding:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.gdesk-share>div{flex:1;min-width:190px}.gdesk-share strong{font-size:15px}.gdesk-share p{margin:3px 0;color:var(--guild-muted);font-size:13px}.gdesk-share a{color:var(--guild-muted);font-size:13px}.gdesk-share [role=status]{width:100%;font-size:13px;color:var(--guild-accent)}.gdesk-share [role=status]:empty{display:none}

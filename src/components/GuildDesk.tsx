@@ -8,7 +8,8 @@ import './guild-desk.css';
 type Topic={tid:number;title:string};
 export default function GuildDesk(){
  const {user,loading}=useGuild();
- const [authOpen,setAuthOpen]=useState(false);
+ const [authOpen,setAuthOpen]=useState(()=>new URLSearchParams(location.search).get('auth')==='1');
+ const [shareStatus,setShareStatus]=useState('');
  const [topics,setTopics]=useState<Topic[]|null>(null);
  const [forumError,setForumError]=useState(false);
  useEffect(()=>{
@@ -26,6 +27,7 @@ export default function GuildDesk(){
  <section className="gdesk-intro"><p className="gdesk-label">我的工作台</p><h1>今天想做什麼？</h1>
  <div className="gdesk-actions"><a className="gdesk-action primary" href="/matching?intent=post"><Plus aria-hidden="true" size={22}/><span><strong>發任務</strong><small>找人幫我完成工作</small></span><ArrowRight aria-hidden="true" size={18}/></a>
  <a className="gdesk-action" href="/matching"><Search aria-hidden="true" size={22}/><span><strong>找任務</strong><small>找工作或接案</small></span><ArrowRight aria-hidden="true" size={18}/></a></div>
+ <div className="gdesk-share"><div><strong>交給你的 AI</strong><p>把公會網址貼給你的 Agent，讓它依你的需求搜尋、整理、準備任務。</p></div><button type="button" className="gmatch-primary" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/');setShareStatus('已複製公會網址')}catch{setShareStatus('請直接複製瀏覽器網址')}}}>複製網址</button><a href="/agent-market.md">Agent 操作指南</a><span role="status">{shareStatus}</span></div>
  </section>
  <section className="gdesk-work" aria-label="我的工作">
  {loading?<p role="status">讀取登入狀態…</p>:user?<GuildNeeds key={user.id} lang="zh" onLogin={()=>setAuthOpen(true)} deskOnly/>:<><h2>我的工作</h2><p>查看我的任務、接案申請與合作私訊。</p><button className="gmatch-primary" type="button" onClick={()=>setAuthOpen(true)}>登入後查看</button></>}
