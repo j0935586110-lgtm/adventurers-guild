@@ -1,0 +1,37 @@
+.gdesk{font-family:system-ui,"Noto Sans TC",sans-serif;min-height:100dvh}
+.gdesk-header{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--guild-line)}
+.gdesk-brand{display:inline-flex;align-items:center;gap:8px;color:var(--guild-ink);font-weight:750;text-decoration:none;white-space:nowrap}
+.gdesk-header nav{display:flex;align-items:center;gap:18px}
+.gdesk-header nav :is(a,button){background:none;border:0;color:var(--guild-muted);text-decoration:none;font:inherit;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+.gdesk-main{max-width:800px;margin:auto;padding:36px 24px 32px;display:flex;flex-direction:column;gap:28px}
+.gdesk-label{font-size:13px;color:var(--guild-muted);margin:0 0 8px}
+.gdesk h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.035em;line-height:1.25;margin:0 0 20px;color:var(--guild-ink);font-weight:750}
+.gdesk h2{font-size:20px;font-weight:650;margin:0 0 10px;color:var(--guild-ink)}
+.gdesk-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gdesk-action{display:flex;align-items:center;gap:12px;padding:20px 16px;border-radius:10px;border:1px solid var(--guild-control-line);text-decoration:none;background:var(--guild-panel);color:var(--guild-ink)}
+.gdesk-action.primary{background:var(--guild-accent);color:var(--guild-on-accent);border-color:var(--guild-accent)}
+.gdesk-action span{flex:1;min-width:0;display:flex;flex-direction:column}
+.gdesk-action strong{font-size:18px;font-weight:750}
+.gdesk-action small{font-size:13px;line-height:1.5}
+.gdesk-action:not(.primary) small{color:var(--guild-muted)}
+.gdesk-action svg{flex-shrink:0}
+.gdesk-work,.gdesk-community{padding-top:24px;border-top:1px solid var(--guild-line);min-width:0}
+.gdesk-work>p,.gdesk-community>p{color:var(--guild-muted);margin:0 0 14px}
+.gdesk .gn-section{padding:0;max-width:none;width:100%}
+.gdesk .gn-inbox{margin:12px 0 0;padding:16px}
+.gdesk .gn-inbox h3{font-size:15px}
+.gdesk .gn-reply-item{display:grid;gap:7px;overflow-wrap:anywhere}
+.gdesk .gn-reply-item button{justify-self:start}
+.gdesk .gn-top>div:first-child p{display:none}
+.gdesk .gn-top h2{font-size:20px}
+.gdesk-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gdesk-section-head h2,.gdesk-section-head a{display:flex;align-items:center;gap:7px}
+.gdesk-section-head a,.gdesk-community>p a{color:var(--guild-accent);text-decoration:none;min-height:44px;white-space:nowrap;font-size:14px}
+.gdesk-topics{display:flex;flex-direction:column}
+.gdesk-topics a{padding:12px 0;min-height:44px;border-bottom:1px solid var(--guild-line);display:flex;justify-content:space-between;align-items:center;gap:12px;overflow-wrap:anywhere;font-size:14px;color:var(--guild-ink);text-decoration:none}
+.gdesk-topics a:last-child{border-bottom:0}
+.gdesk-topics svg{flex-shrink:0;color:var(--guild-muted)}
+.gdesk-tools{border-top:1px solid var(--guild-line);display:flex;gap:12px 20px;flex-wrap:wrap;padding-top:14px}
+.gdesk-tools a{min-height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--guild-muted);font-size:13px;text-decoration:none}
+@media(max-width:520px){.gdesk-header{padding:12px 16px;flex-wrap:wrap}.gdesk-header nav{gap:14px;font-size:13px}.gdesk-main{padding:24px 16px;gap:23px}.gdesk-actions{gap:9px}.gdesk-action{padding:14px 11px;gap:8px;align-items:flex-start}.gdesk-action>svg:last-child{display:none}.gdesk-action>svg:first-child{width:18px;height:18px;margin-top:4px}.gdesk-action strong{font-size:16px}.gdesk-action small{font-size:12px}.gdesk .gn-inbox{padding:12px}}
+@media(max-width:340px){.gdesk-actions{grid-template-columns:1fr}.gdesk-header nav{gap:9px}}

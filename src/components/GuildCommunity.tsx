@@ -69,12 +69,12 @@ export default function GuildCommunity(){
       <a href="/" className="gc-brand"><span>G</span> {tx('冒險者公會','Adventurers Guild')}</a>
       <nav className={'gc-links '+(menu?'gc-links-open':'')} aria-label={tx('導覽選單','Navigation')} id="gc-nav-links">
         <a href="/">{tx('找人與機會','Find opportunities')}</a>
-        <a href="/me">{tx('我的冒險者','My profile')}</a>
+        <a href="/desk">{tx('我的工作台','My workspace')}</a>
         <a className="gc-active" href="/community">{tx('論壇','Community')}</a>
         <a href="/ai">{tx('AI 與 MCP','AI / MCP')}</a>
       </nav>
       <div className="gc-actions">
-        {user?<a href="/me" className="gc-signin">{tx('我的會員','Account')}</a>:<a href="/?auth=1&next=community" className="gc-signin">{tx('登入／註冊','Sign in')}</a>}
+        {user?<a href="/desk" className="gc-signin">{tx('我的會員','Account')}</a>:<a href="/desk" className="gc-signin">{tx('登入／註冊','Sign in')}</a>}
         <button type="button" className="gc-lang" onClick={()=>setEn(!en)}>{en?'中文':'EN'}</button>
         <button type="button" className="gc-menu-toggle" onClick={()=>setMenu(!menu)} aria-label={tx('開關選單','Toggle menu')} aria-controls="gc-nav-links" aria-expanded={menu}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
       </div>

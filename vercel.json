@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/desk",
+      "destination": "/index.html"
+    },
+    {
       "source": "/import",
       "destination": "/index.html"
     },
