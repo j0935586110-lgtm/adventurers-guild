@@ -65,7 +65,8 @@ export async function fetchTrustProfiles(userIds: string[]): Promise<Record<stri
       tagline: s?.tagline || '',
       featured_repositories: s?.featured_repositories || [],
     });
-    out[uid] = { userId: uid, ...evaluated, tier: evaluated.tier as TrustProfileSummary[tier] };
+    const tier: TrustProfileSummary['tier'] = evaluated.tier === 'strong' || evaluated.tier === 'bonus' ? evaluated.tier : 'standard';
+    out[uid] = { userId: uid, ...evaluated, tier };
   }
   return out;
 }
