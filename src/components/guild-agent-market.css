@@ -1,1 +1,36 @@
-.gam{min-height:100dvh;background:#101715;color:#f0f3e9;padding:0 max(18px,calc((100vw - 1040px)/2));font-family:system-ui,sans-serif;overflow-wrap:anywhere}.gam *{box-sizing:border-box}.gam a{color:#a4e3a4;text-decoration:none}.gam-header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:24px 0;border-bottom:1px solid #34453b}.gam-header>a{font-size:20px;font-weight:700;color:#f0f3e9}.gam-header small{font-size:11px;color:#a4e3a4}.gam nav,.gam footer{display:flex;gap:16px;flex-wrap:wrap}.gam-hero{padding:60px 0 32px}.gam-kicker{color:#a4e3a4;letter-spacing:.15em;font-size:12px}.gam h1{font-size:clamp(36px,7vw,72px);line-height:1.14;margin:16px 0;letter-spacing:-.04em}.gam p{line-height:1.7;color:#c3d0c5;margin:12px 0}.gam-tags,.gam-actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.gam-tags span{padding:6px 10px;border:1px solid #42574a;border-radius:20px;font-size:13px}.gam button,.gam-actions a{font:inherit;border:1px solid #a4e3a4;border-radius:9px;background:#a4e3a4;color:#14241a;padding:11px 14px;cursor:pointer;font-weight:650}.gam-actions a{background:transparent;color:#a4e3a4}.gam button:disabled{opacity:.55;cursor:not-allowed}.gam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gam-grid section{min-width:0;background:#19241e;border:1px solid #34453b;border-radius:14px;padding:22px}.gam h2{font-size:19px;margin:0 0 10px}.gam code{display:block;padding:12px;background:#0d1410;border-radius:8px;overflow-wrap:anywhere;font-size:12px;margin:10px 0;color:#d5e5d6}.gam-status{color:#d4c998;font-size:14px}.gam footer{border-top:1px solid #34453b;margin-top:32px;padding:24px 0 40px;font-size:13px}@media(max-width:650px){.gam-grid{grid-template-columns:1fr}.gam-hero{padding-top:36px}.gam-grid section{padding:16px}}
+.gam{--guild-bg:#101715;--guild-panel:#18231e;--guild-line:#34453b;--guild-ink:#f0f3e9;--guild-muted:#b6c7ba;--guild-accent:#a4e3a4;--guild-on-accent:#14241a;min-height:100dvh;background:var(--guild-bg);color:var(--guild-ink);padding:0 max(20px,calc((100vw - 1064px)/2));font:15px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-wrap:anywhere;color-scheme:dark}
+.gam *{box-sizing:border-box}
+.gam a{color:var(--guild-accent);text-decoration:none}
+.gam a:focus-visible,.gam button:focus-visible{outline:2px solid #c5f6b6;outline-offset:3px}
+.gam-header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:17px 0;border-bottom:1px solid var(--guild-line)}
+.gam-header>a{font-size:19px;font-weight:750;color:var(--guild-ink)}
+.gam-header small{font-size:10px;color:var(--guild-muted)}
+.gam nav,.gam footer,.gam-resources{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.gam nav a,.gam footer a,.gam-resources a{display:inline-flex;align-items:center;min-height:44px}
+.gam-hero{padding:34px 0 26px;border-bottom:1px solid var(--guild-line)}
+.gam .gam-kicker{color:var(--guild-muted);letter-spacing:.13em;font-size:12px;margin:0 0 10px}
+.gam h1{font-size:clamp(34px,5.5vw,58px);line-height:1.23;margin:0 0 15px;letter-spacing:-.035em;font-weight:750}
+.gam p{color:var(--guild-muted);margin:8px 0;line-height:1.7}
+.gam-hero>p{max-width:650px}
+.gam-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
+.gam button,.gam-actions a{font:inherit;border:1px solid var(--guild-accent);border-radius:7px;background:var(--guild-accent);color:var(--guild-on-accent);padding:9px 14px;cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.gam-actions a{background:transparent;color:var(--guild-accent)}
+.gam button:disabled{opacity:.65;cursor:not-allowed}
+.gam .gam-supported{font-size:12px}
+.gam-guide{padding:22px 0 0}
+.gam h2{font-size:21px;margin:0 0 14px}
+.gam-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:32px;padding:24px 0;border-top:1px solid var(--guild-line)}
+.gam-row>div{min-width:0}
+.gam-row h3{font-size:19px;line-height:1.4;margin:5px 0 8px}
+.gam-row small{font-size:12px;color:var(--guild-accent)}
+.gam-row-detail{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+.gam-row-detail p{margin:0}
+.gam-link{font-weight:700;font-size:16px}
+.gam-endpoint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;align-self:stretch}
+.gam code{flex:1;min-width:0;font-size:12px;padding:10px;background:#0d1410;color:#d5e5d6;border:1px solid var(--guild-line);border-radius:6px;overflow-wrap:anywhere;display:block}
+.gam-endpoint button{background:transparent;border-color:#53685b;color:var(--guild-accent);font-size:13px;white-space:nowrap}
+.gam-resources{gap:16px}
+.gam .gam-copy-status{font-size:13px;min-height:22px;margin:0}
+.gam footer{border-top:1px solid var(--guild-line);padding:14px 0 30px;font-size:13px;gap:14px}
+@media(max-width:650px){.gam-header{padding:12px 0;gap:6px}.gam-header>a{font-size:17px}.gam nav{gap:12px}.gam nav a{font-size:13px}.gam-hero{padding-top:25px}.gam-row{grid-template-columns:1fr;gap:14px;padding:20px 0}.gam-endpoint code{flex-basis:100%}.gam-actions{gap:8px}.gam-resources{gap:10px}}
+@media(prefers-reduced-motion:reduce){.gam *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

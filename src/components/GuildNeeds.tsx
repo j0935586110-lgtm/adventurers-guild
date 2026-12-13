@@ -24,6 +24,8 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
  const [kind,setKind]=useState('');
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState('');
+ const [searchError,setSearchError]=useState('');
+ const [initialMinePending,setInitialMinePending]=useState(()=>new URLSearchParams(location.search).get('intent')==='mine');
  const [notice,setNotice]=useState('');
  const [posting,setPosting]=useState(false);
  const [responding,setResponding]=useState<GuildNeed|null>(null);
@@ -56,9 +58,9 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
  const [myOpen,setMyOpen]=useState(()=>new URLSearchParams(location.search).get('intent')==='mine');
  const selected=items;
  async function refresh(){
-  const seq=++searchSeq.current;setLoading(true);setError('');setItems([]);
+  const seq=++searchSeq.current;setLoading(true);setSearchError('');setItems([]);
   try{const data=await listPublishedNeeds({kind,keyword:applied.keyword,city:applied.city});if(seq===searchSeq.current)setItems(data);}
-  catch(e){if(seq===searchSeq.current)setError(e instanceof Error?e.message:'Could not load');}
+  catch(e){if(seq===searchSeq.current)setSearchError(e instanceof Error?e.message:'Could not load');}
   finally{if(seq===searchSeq.current)setLoading(false);}
  }
  async function refreshReplies(){const seq=++accountSeq.current;if(!user){setReplies([]);setOwnNeeds([]);return;}
@@ -69,6 +71,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
   setInitialPostPending(false);
   if(user)setPosting(true);else {setPendingAction('post');onLogin();}
  },[initialPostPending,authLoading,user?.id]);
+ useEffect(()=>{if(!initialMinePending||authLoading)return;setInitialMinePending(false);if(!user)onLogin();},[initialMinePending,authLoading,user?.id]);
  useEffect(()=>{setReplies([]);setOwnNeeds([]);void refreshReplies();return()=>{accountSeq.current++;};},[user?.id]);
  useEffect(()=>{
   if(user&&pendingAction==='post'){setPosting(true);setPendingAction(null);}
@@ -191,13 +194,15 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
    <div className="gn-inline-actions"><button type="submit" className="gn-outline">{t('搜尋','Search')}</button><button type="button" className="gn-outline" onClick={()=>{setSearchText('');setSearchCity('');setKind('');setApplied({keyword:'',city:''});}}>{t('清除篩選','Clear filters')}</button></div>
   </form>
   <div className="gn-filters">
-   <button type="button" className={!kind?'active':''} onClick={()=>setKind('')}>{t('全部需求','All')}</button>
-   {NEED_CATEGORIES.map(c=><button key={c.value} type="button" className={kind===c.value?'active':''} onClick={()=>setKind(c.value)}>{t(c.zh,c.en)}</button>)}
+   <button type="button" className={!kind?'active':''} aria-pressed={!kind} onClick={()=>setKind('')}>{t('全部需求','All')}</button>
+   {NEED_CATEGORIES.map(c=><button key={c.value} type="button" className={kind===c.value?'active':''} aria-pressed={kind===c.value} onClick={()=>setKind(c.value)}>{t(c.zh,c.en)}</button>)}
   </div>
-  {loading?<p className="gn-empty">{t('正在讀取需求…','Loading requests…')}</p>:
+  {!loading&&!searchError&&<p className="gn-results" role="status">{t('顯示 '+selected.length+' 筆任務','Showing '+selected.length+' tasks')}</p>}
+  {loading?<p className="gn-empty" role="status">{t('正在讀取需求…','Loading requests…')}</p>:
+   searchError?<div className="gn-empty" role="alert"><h3>{t('暫時無法載入任務','Unable to load tasks')}</h3><p>{t('請稍後再試，不代表沒有任務。','Try again. This does not mean the marketplace is empty.')}</p><button type="button" onClick={()=>void refresh()}>{t('重新讀取','Retry')}</button></div>:
    selected.length===0?<div className="gn-empty"><MessageCircle size={31}/><h3>{t('目前沒有符合條件的公開任務','No matching public tasks')}</h3>
-    <p>{t('朋友測試版剛開始，歡迎成為第一個發布需求的人。','This beta is just getting started. Be the first to post a real request.')}</p>
-    <button type="button" onClick={startPost}>{t('我要提出需求','Post a request')} <ArrowRight size={16}/></button>
+    <p>{(kind||applied.keyword||applied.city)?t('試試其他關鍵字或地區。','Try another keyword or location.'):t('還沒有公開任務。你可以發布一個真實需求。','No public tasks yet. You can post a real request.')}</p>
+    <button type="button" onClick={startPost}>{t('發任務','Post a task')} <ArrowRight size={16}/></button>
    </div>:<div className="gn-grid">{selected.map(n=><article className="gn-card" key={n.id}>
     <span className="gn-type">{catName(n.kind,lang)}</span>
     <h3>{n.title}</h3><p className="gn-description">{n.description}</p>
@@ -205,7 +210,7 @@ export default function GuildNeeds({lang,onLogin}:{lang:Language;onLogin:()=>voi
     <div className="gn-card-actions">{n.owner_id===user?.id?
      <button type="button" className="gn-outline" onClick={async()=>{if(!confirm(t('確定結束刊登？','Close this listing?')))return;try{await closeNeed(n.id);await refresh();}catch(e){setError(String(e));}}}>{t('結束刊登','Close listing')}</button>:
      <button type="button" className="gn-outline" onClick={()=>startReply(n)}>{replies.some(r=>r.need_id===n.id&&r.sender_id===user?.id)?t('查看我的申請','View my application'):t('申請接任務','Apply for task')} <ArrowRight size={15}/></button>}
-     {user&&n.owner_id!==user.id&&<button className="gn-report" title={t('檢舉這項需求','Report request')} type="button" onClick={()=>setReporting(n)}><ShieldAlert size={17}/></button>}
+     {user&&n.owner_id!==user.id&&<button className="gn-report" title={t('檢舉這項需求','Report request')} aria-label={t('檢舉這項需求','Report request')} type="button" onClick={()=>setReporting(n)}><ShieldAlert size={17}/></button>}
     </div>
    </article>)}</div>}
   {posting&&<div className="gn-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPosting(false);}}>
