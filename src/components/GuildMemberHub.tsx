@@ -7,6 +7,7 @@ import GuildWorkDesk from './GuildWorkDesk';
 import { supabase } from '../lib/supabase';
 import { LEGACY_DEMO_CLIENT_ID } from '../lib/quest-visibility';
 import {getMyLineContact,saveMyLineContact,type LineContact} from '../lib/line-contact';
+import {evaluateTrustBonus} from '../lib/trust-bonus.mjs';
 import './guild-home.css';
 import './guild-member-hub.css';
 
@@ -270,6 +271,13 @@ export default function GuildMemberHub() {
     <a className="gm-btn" href="/">{text('回到冒險者公會','Go to the guild')}</a>
   </div></main>;
 
+  const trustBonus = useMemo(() => evaluateTrustBonus({
+    display_name: viewingSelf ? (displayNameDraft || identity?.display_name || '') : (identity?.display_name || ''),
+    github_login: viewingSelf ? draft.github_login : (showcase?.github_login || ''),
+    forum_username: viewingSelf ? draft.forum_username : (showcase?.forum_username || ''),
+    tagline: viewingSelf ? draft.tagline : (showcase?.tagline || ''),
+    featured_repositories: viewingSelf ? draft.featured_repositories : (showcase?.featured_repositories || []),
+  }), [viewingSelf, displayNameDraft, identity?.display_name, draft, showcase]);
   return <main className="gm-root">
 
     <div className="gm-shell gm-main">
@@ -306,7 +314,23 @@ export default function GuildMemberHub() {
         </div>
         <button className="gm-btn" type="button" disabled={busy} onClick={()=>void saveProfile()}><Save size={17}/>{busy?text('儲存中…','Saving…'):text('儲存公開展示','Save profile')}</button>
       </section>}
-      <nav className="gm-tabs" aria-label={text('會員功能','Member navigation')}>
+      <section className="gm-card" aria-label={text('實名加分狀態','Real-name trust bonus')} style={{marginBottom:'14px'}}>
+          <div className="gm-card-head">
+            <strong><ShieldCheck size={16} style={{verticalAlign:'text-bottom',marginRight:'6px'}}/>{text('實名與公開身分加分（選填）','Optional Real-Name & Public Identity Bonus')}</strong>
+            <span className="gm-pill">{trustBonus.isRealNameBonus ? text(`已獲加分 · ${trustBonus.score} 分`, `Bonus active · ${trustBonus.score} pts`) : text('目前為匿名基本模式', 'Standard anonymous mode')}</span>
+          </div>
+          <p style={{margin:'6px 0 8px',fontSize:'.9rem',opacity:.86}}>
+            {text('不強制實名，匿名一樣可發任務、申請與配對換 LINE；若填寫真實姓名／常用稱呼或連結 GitHub／論壇，任務卡片與申請將顯示「實名加分」徽章並獲優先排序。','Real names are optional. Adding a real name or public GitHub/forum profile gives your tasks and applications a trust bonus badge and priority placement.')}
+          </p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'10px',fontSize:'.85rem'}}>
+            <span>{trustBonus.hasCustomName ? '✅' : '⬜'} {text('自訂實名／稱呼 (+25)','Custom real name (+25)')}</span>
+            <span>{trustBonus.hasGithub ? '✅' : '⬜'} {text('連結 GitHub (+35)','GitHub linked (+35)')}</span>
+            <span>{trustBonus.hasForum ? '✅' : '⬜'} {text('連結論壇帳號 (+20)','Forum linked (+20)')}</span>
+            <span>{trustBonus.hasTagline ? '✅' : '⬜'} {text('專長簡介 (+10)','Tagline (+10)')}</span>
+            <span>{trustBonus.hasRepos ? '✅' : '⬜'} {text('代表作品 (+10)','Featured repos (+10)')}</span>
+          </div>
+        </section>
+        <nav className="gm-tabs" aria-label={text('會員功能','Member navigation')}>
         {([{id:'desk',zh:'服務合作紀錄',en:'My workspace'},{id:'quests',zh:'我的任務',en:'My quests'},{id:'saved',zh:'感興趣',en:'Saved'},{id:'explore',zh:'探索任務',en:'Explore'},{id:'works',zh:'作品集',en:'Projects'},{id:'forum',zh:'論壇',en:'Forum'}] as {id:Tab;zh:string;en:string}[])
           .filter(x => viewingSelf || x.id==='quests' || x.id==='works' || x.id==='forum')
           .map(x=><button key={x.id} type="button" className={tab===x.id?'gm-active':''} onClick={()=>setTab(x.id)}>{en?x.en:x.zh}</button>)}

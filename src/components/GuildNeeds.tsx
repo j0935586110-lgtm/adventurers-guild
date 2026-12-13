@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {ArrowRight,Check,MessageCircle,Plus,Send,ShieldAlert,X} from 'lucide-react';
+import {ArrowRight,Bell,Check,MessageCircle,Plus,Send,ShieldAlert,ShieldCheck,X} from 'lucide-react';
 import {useGuild} from './GuildProvider';
 import {TAIWAN_CITIES} from '../lib/marketplace';
 import {NEED_CATEGORIES,listPublishedNeeds,listMyNeeds,createNeedDraft,publishNeed,closeNeed,
@@ -7,6 +7,8 @@ import {NEED_CATEGORIES,listPublishedNeeds,listMyNeeds,createNeedDraft,publishNe
 import './guild-needs.css';
 import {readImport,IMPORT_KEY} from '../lib/listing-import.mjs';
 import {getMatchedLine} from '../lib/line-contact';
+import {fetchTrustProfiles,type TrustProfileSummary} from '../lib/trust-profiles';
+import {sortNeedsWithTrustBonus} from '../lib/trust-bonus.mjs';
 
 type Language='zh'|'en';
 const catName=(k:NeedKind,l:Language)=>{const c=NEED_CATEGORIES.find(c=>c.value===k);return l==='en'?(c?.en||k):(c?.zh||k);};
@@ -61,7 +63,14 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
  const [myOpen,setMyOpen]=useState(()=>deskOnly||new URLSearchParams(location.search).get('intent')==='mine');
  const [myLoading,setMyLoading]=useState(true);
  const [myError,setMyError]=useState('');
- const selected=items;
+ const [trustMap,setTrustMap]=useState<Record<string,TrustProfileSummary>>({});
+ const [prioritizeRealName,setPrioritizeRealName]=useState(true);
+ const [onlyRealName,setOnlyRealName]=useState(false);
+ const [notifyOn,setNotifyOn]=useState(()=>{try{return typeof Notification!=='undefined'&&Notification.permission==='granted'&&localStorage.getItem('guild-notify')==='1';}catch{return false;}});
+ const seenReplySig=useRef<string>('');
+ const selected=sortNeedsWithTrustBonus(items,trustMap,{prioritizeRealName,onlyRealName}) as GuildNeed[];
+ const pendingIncoming=user?replies.filter(r=>r.status==='sent'&&ownNeeds.some(n=>n.id===r.need_id)):[];
+ const activeMatches=user?replies.filter(r=>r.status==='accepted'):[];
  async function refresh(){
   const seq=++searchSeq.current;setLoading(true);setSearchError('');setItems([]);
   try{const data=await listPublishedNeeds({kind,keyword:applied.keyword,city:applied.city});if(seq===searchSeq.current)setItems(data);}
@@ -73,6 +82,41 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
   try{const [r,n]=await Promise.all([listMyReplies(),listMyNeeds(user.id)]);if(seq===accountSeq.current){setReplies(r);setOwnNeeds(n);}}catch(e){if(seq===accountSeq.current){setReplies([]);setOwnNeeds([]);setMyError(e instanceof Error?e.message:'無法讀取我的任務');}}finally{if(seq===accountSeq.current)setMyLoading(false);}
  }
  useEffect(()=>{void refresh();return()=>{searchSeq.current++;};},[kind,applied]);
+ useEffect(()=>{
+  const ids=[...items.map(n=>n.owner_id),...replies.map(r=>r.sender_id),...ownNeeds.map(n=>n.owner_id)];
+  if(ids.length===0)return;
+  let cancelled=false;
+  void fetchTrustProfiles(ids).then(map=>{if(!cancelled)setTrustMap(prev=>({...prev,...map}));}).catch(()=>{});
+  return()=>{cancelled=true;};
+ },[items,replies,ownNeeds]);
+ useEffect(()=>{
+  if(!user)return;
+  const sig=replies.map(r=>`${r.id}:${r.status}`).sort().join('|');
+  if(seenReplySig.current&&sig!==seenReplySig.current&&notifyOn&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
+   const incomingCount=replies.filter(r=>r.status==='sent'&&ownNeeds.some(n=>n.id===r.need_id)).length;
+   const acceptedCount=replies.filter(r=>r.status==='accepted').length;
+   try{
+    new Notification(t('冒險者公會：有新的配對動態','Adventurers Guild: Matching update'),{
+     body:incomingCount>0
+      ?t(`你有 ${incomingCount} 筆待確認的接案申請，點擊開啟查看。`,`You have ${incomingCount} pending application(s).`)
+      :t(`目前有 ${acceptedCount} 筆已配對合作，可開啟私訊交換 LINE。`,`You have ${acceptedCount} active match(es).`)
+    });
+   }catch{}
+  }
+  seenReplySig.current=sig;
+ },[replies,ownNeeds,user?.id,notifyOn]);
+ useEffect(()=>{
+  if(!user)return;
+  const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refreshReplies();},30000);
+  return()=>window.clearInterval(timer);
+ },[user?.id]);
+ async function toggleNotify(){
+  if(typeof Notification==='undefined'){setNotice(t('此瀏覽器不支援桌面通知。','Browser notifications are not supported.'));return;}
+  if(notifyOn){setNotifyOn(false);try{localStorage.setItem('guild-notify','0');}catch{}return;}
+  const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(perm==='granted'){setNotifyOn(true);try{localStorage.setItem('guild-notify','1');}catch{}setNotice(t('已開啟配對即時通知（每 30 秒自動檢查新申請與回覆）。','Live matching notifications enabled.'));}
+  else{setError(t('瀏覽器未允許通知權限，仍可透過頁面頂部提醒列查看。','Notification permission denied.'));}
+ }
  useEffect(()=>{if(!initialPostPending||authLoading)return;
   setInitialPostPending(false);
   if(user)setPosting(true);else {setPendingAction('post');onLogin();}
@@ -176,14 +220,40 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
   </div>
   {notice&&<p className="gn-success" role="status"><Check size={16}/>{notice}<button onClick={()=>setNotice('')} aria-label="Close"><X size={14}/></button></p>}
   {error&&<p className="gn-error" role="alert">{error}</p>}
+  {user&&(pendingIncoming.length>0||activeMatches.length>0)&&<div className="gn-alert-banner" role="status">
+   <div className="gn-alert-text">
+    <Bell size={16} aria-hidden="true"/>
+    <span>
+     {pendingIncoming.length>0&&<strong>{t(`你有 ${pendingIncoming.length} 筆待確認申請`,`${pendingIncoming.length} pending application(s)`)}</strong>}
+     {pendingIncoming.length>0&&activeMatches.length>0?' · ':''}
+     {activeMatches.length>0&&<span>{t(`${activeMatches.length} 筆已配對可私訊換 LINE`,`${activeMatches.length} matched (LINE opt-in ready)`)}</span>}
+    </span>
+   </div>
+   <div className="gn-inline-actions">
+    {!myOpen&&<button type="button" className="gn-outline" onClick={()=>{setMyOpen(true);void refreshReplies();}}>{t('立即處理','Open inbox')}</button>}
+    {activeMatches[0]&&<button type="button" className="gn-outline" onClick={()=>openChat(activeMatches[0])}>{t('開啟私訊','Open chat')}</button>}
+    <button type="button" className="gn-outline" onClick={()=>void toggleNotify()}>{notifyOn?t('通知已開啟','Alerts on'):t('開啟即時通知','Enable alerts')}</button>
+   </div>
+  </div>}
+  {user&&pendingIncoming.length===0&&activeMatches.length===0&&<div className="gn-notify-bar">
+   <span>{t('想在有人申請或配對成功時立刻收到提醒？','Want instant alerts for new applications or matches?')}</span>
+   <button type="button" className="gn-outline" onClick={()=>void toggleNotify()}><Bell size={14} aria-hidden="true"/> {notifyOn?t('即時通知：已開啟','Alerts: On'):t('開啟瀏覽器通知','Enable browser alerts')}</button>
+  </div>}
   {myOpen&&user&&<div className="gn-inbox">{myLoading?<p role="status">{t('讀取我的工作…','Loading your work…')}</p>:myError?<><p role="alert">{t('工作資料暫時無法讀取','Unable to load your work')}</p><button type="button" className="gn-outline" onClick={()=>void refreshReplies()}>{t('重試','Retry')}</button></>:<><h3>{t('我的任務','My tasks')}</h3>
    {ownNeeds.length===0?<p>{t('尚未發布任務。','No tasks yet.')}</p>:ownNeeds.map(n=><div className="gn-reply-item" key={n.id}><strong>{n.title}</strong><span>{n.status==='draft'?t('草稿','Draft'):n.status==='published'?t('招募中','Open'):t('已停止招募','Closed')} · {matchesFor(n.id).length} {t('筆申請','applications')}</span>{n.status!=='closed'&&<button type="button" className="gn-outline" disabled={busy} onClick={()=>void manageNeed(n)}>{n.status==='draft'?t('公開草稿','Publish draft'):t('停止招募','Close listing')}</button>}</div>)}
    <h3>{t('收到及送出的接案申請','Received and sent applications')}</h3>
    {replies.length===0?<p>{t('目前沒有任何回覆。','No responses yet.')}</p>:replies.map(r=>{
     const need=ownNeeds.find(n=>n.id===r.need_id)||items.find(n=>n.id===r.need_id);
     const own=need?.owner_id===user.id;
+    const senderTrust=trustMap[r.sender_id];
     return <div key={r.id} className="gn-reply-item">
-     <strong>{need?.title||t('需求紀錄','Request')}</strong>
+     <div className="gn-reply-head">
+      <strong>{need?.title||t('需求紀錄','Request')}</strong>
+      {own&&senderTrust&&<a className="gn-author-link" href={`/adventurers/${r.sender_id}`}>
+       <span>{senderTrust.displayName}</span>
+       {senderTrust.isRealNameBonus&&<span className={`gn-trust-badge ${senderTrust.tier}`}><ShieldCheck size={13} aria-hidden="true"/> {t('實名加分','Verified bonus')}{senderTrust.badges.length?` · ${senderTrust.badges.join(' / ')}`:''}</span>}
+      </a>}
+     </div>
      <span>{t('狀態：','Status: ')}{r.status==='sent'?t('等待確認','Pending'):r.status==='accepted'?t('申請已接受，可洽談合作','Application accepted; discuss work'):t('已婉拒','Declined')}</span>
      <p>{r.message}</p>
      {r.status==='accepted'&&<button type="button" className="gn-outline" onClick={()=>openChat(r)}>{t('開啟雙方私訊','Open private chat')}</button>}
@@ -205,22 +275,30 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
    <button type="button" className={!kind?'active':''} aria-pressed={!kind} onClick={()=>setKind('')}>{t('全部需求','All')}</button>
    {NEED_CATEGORIES.map(c=><button key={c.value} type="button" className={kind===c.value?'active':''} aria-pressed={kind===c.value} onClick={()=>setKind(c.value)}>{t(c.zh,c.en)}</button>)}
   </div>
+  <div className="gn-trust-bar">
+   <label className="gn-trust-toggle"><input type="checkbox" checked={prioritizeRealName} onChange={e=>setPrioritizeRealName(e.target.checked)}/> {t('實名加分優先排序','Prioritize real-name bonus')}</label>
+   <label className="gn-trust-toggle"><input type="checkbox" checked={onlyRealName} onChange={e=>setOnlyRealName(e.target.checked)}/> {t('只看有實名加分','Real-name bonus only')}</label>
+   <span className="gn-trust-note">{t('不強制實名，匿名也能自由發任務與配對；設定實名或公開帳號為加分項。','Anonymous use is welcome; real name or public links earn a trust bonus.')} <a href="/me">{t('設定我的實名加分','Set up bonus')}</a></span>
+  </div>
   {!loading&&!searchError&&<p className="gn-results" role="status">{t('顯示 '+selected.length+' 筆任務','Showing '+selected.length+' tasks')}</p>}
   {loading?<p className="gn-empty" role="status">{t('正在讀取需求…','Loading requests…')}</p>:
    searchError?<div className="gn-empty" role="alert"><h3>{t('暫時無法載入任務','Unable to load tasks')}</h3><p>{t('請稍後再試，不代表沒有任務。','Try again. This does not mean the marketplace is empty.')}</p><button type="button" onClick={()=>void refresh()}>{t('重新讀取','Retry')}</button></div>:
    selected.length===0?<div className="gn-empty"><MessageCircle size={31}/><h3>{t('目前沒有符合條件的公開任務','No matching public tasks')}</h3>
     <p>{(kind||applied.keyword||applied.city)?t('試試其他關鍵字或地區。','Try another keyword or location.'):t('還沒有公開任務。你可以發布一個真實需求。','No public tasks yet. You can post a real request.')}</p>
     <button type="button" onClick={startPost}>{t('發任務','Post a task')} <ArrowRight size={16}/></button>
-   </div>:<div className="gn-grid">{selected.map(n=><article className="gn-card" key={n.id}>
-    <span className="gn-type">{catName(n.kind,lang)}</span>
+   </div>:<div className="gn-grid">{selected.map(n=>{const author=trustMap[n.owner_id];return <article className={`gn-card${author?.isRealNameBonus?' gn-card-bonus':''}`} key={n.id}>
+    <div className="gn-card-top">
+     <span className="gn-type">{catName(n.kind,lang)}</span>
+     {author?.isRealNameBonus&&<span className={`gn-trust-badge ${author.tier}`} title={t('實名或公開帳號為加分項，不影響匿名使用權','Optional real-name/public identity bonus')}><ShieldCheck size={13} aria-hidden="true"/> {t('實名加分','Real-name bonus')}{author.badges.length?` · ${author.badges.slice(0,2).join(' / ')}`:''}</span>}
+    </div>
     <h3>{n.title}</h3><p className="gn-description">{n.description}</p>
-    <div className="gn-meta">{n.city} · {new Date(n.created_at).toLocaleDateString(lang==='en'?'en-US':'zh-TW')}</div>
+    <div className="gn-meta"><a className="gn-author-link" href={`/adventurers/${n.owner_id}`}>{author?.displayName||t('冒險者','Adventurer')}</a> · {n.city} · {new Date(n.created_at).toLocaleDateString(lang==='en'?'en-US':'zh-TW')}</div>
     <div className="gn-card-actions">{n.owner_id===user?.id?
      <button type="button" className="gn-outline" onClick={async()=>{if(!confirm(t('確定結束刊登？','Close this listing?')))return;try{await closeNeed(n.id);await refresh();}catch(e){setError(String(e));}}}>{t('結束刊登','Close listing')}</button>:
      <button type="button" className="gn-outline" onClick={()=>startReply(n)}>{replies.some(r=>r.need_id===n.id&&r.sender_id===user?.id)?t('查看我的申請','View my application'):t('申請接任務','Apply for task')} <ArrowRight size={15}/></button>}
      {user&&n.owner_id!==user.id&&<button className="gn-report" title={t('檢舉這項需求','Report request')} aria-label={t('檢舉這項需求','Report request')} type="button" onClick={()=>setReporting(n)}><ShieldAlert size={17}/></button>}
     </div>
-   </article>)}</div>}
+   </article>;})}</div>}
   </>}
   {posting&&<div className="gn-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setPosting(false);}}>
    <div className="gn-modal" role="dialog" aria-modal="true" aria-label={t('公開發布需求','Post a request')}>
