@@ -1,0 +1,20 @@
+/* Shared editorial palette: neutral surfaces, copper-gold action, semantic status. */
+.gmatch-root,.gam {
+ --guild-bg:#141416;
+ --guild-panel:#222225;
+ --guild-line:#3b3a3e;
+ --guild-ink:#f4f0e9;
+ --guild-muted:#bcb7b0;
+ --guild-accent:#e8bc79;
+ --guild-on-accent:#201911;
+ --guild-focus:#f8dba5;
+ --guild-control-line:#807b75;
+ --guild-placeholder:#aaa49e;
+ --guild-hover:#f2d49e;
+ --guild-inset:#19191b;
+ --guild-raised:#2b2b2e;
+ --guild-success-bg:#23372b;
+ --guild-success-ink:#bce6c5;
+ --guild-error-bg:#412d30;
+ --guild-error-ink:#ffd4ce;
+}

@@ -1,5 +1,5 @@
+@import "./guild-workspace-theme.css";
 /* Shared Guild visual language. Keep public marketplace rules scoped. */
-.gmatch-root,.gam{--guild-bg:#101715;--guild-panel:#18231e;--guild-line:#34453b;--guild-ink:#f0f3e9;--guild-muted:#b6c7ba;--guild-accent:#a4e3a4;--guild-on-accent:#14241a;--guild-focus:#c5f6b6}
 .gmatch-root{min-height:100dvh;background:var(--guild-bg);color:var(--guild-ink);font:15px/1.65 "Noto Sans TC",system-ui,sans-serif;color-scheme:dark}
 .gmatch-root *{box-sizing:border-box}
 .gmatch-root :is(button,input,select,textarea){font-family:inherit}
@@ -9,20 +9,20 @@
 .gmatch-header{border-bottom:1px solid var(--guild-line)}
 .gmatch-header-inner{max-width:1120px;margin:auto;padding:15px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .gmatch-brand{display:flex;gap:9px;align-items:center;color:var(--guild-ink);font-size:18px;font-weight:750;white-space:nowrap;text-decoration:none}
-.gmatch-brand svg{color:var(--guild-accent)}
+.gmatch-brand svg{color:var(--guild-ink)}
 .gmatch-brand small{display:block;color:var(--guild-muted);font-size:10px;letter-spacing:.12em;line-height:1}
 .gmatch-header nav,.gmatch-account{display:flex;align-items:center;gap:18px}
 .gmatch-header nav a,.gmatch-login{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:var(--guild-muted);font:inherit;font-weight:600;text-decoration:none;white-space:nowrap;border:0;background:none;cursor:pointer}
 .gmatch-header nav .gmatch-nav-active{color:var(--guild-accent);box-shadow:inset 0 -2px var(--guild-accent)}
 .gmatch-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--guild-accent);color:var(--guild-on-accent);font-weight:750;text-decoration:none;border:1px solid var(--guild-accent);border-radius:7px;padding:9px 15px;min-height:44px;white-space:nowrap}
-.gmatch-primary:hover{background:#c5f0b9}
+.gmatch-primary:hover{background:var(--guild-hover)}
 .gmatch-shell{max-width:1120px;margin:auto;padding:36px 28px 48px}
 .gmatch-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid var(--guild-line);padding-bottom:26px}
 .gmatch-intro .gmatch-overline{font-size:12px;letter-spacing:.08em;color:var(--guild-muted);margin:0 0 7px}
 .gmatch-intro h1{font-size:clamp(32px,4.5vw,52px);font-weight:750;letter-spacing:-.035em;line-height:1.25;margin:0 0 10px;color:var(--guild-ink)}
-.gmatch-intro h1 span{color:var(--guild-accent)}
+.gmatch-intro h1 span{color:var(--guild-ink)}
 .gmatch-intro p{color:var(--guild-muted);margin:0;font-size:15px}
-.gmatch-agent-callout{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 15px;border:1px solid var(--guild-line);border-radius:7px;text-decoration:none;color:var(--guild-accent);flex-shrink:0}
+.gmatch-agent-callout{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 15px;border:1px solid var(--guild-line);border-radius:7px;text-decoration:none;color:var(--guild-ink);flex-shrink:0;background:var(--guild-panel)}
 .gmatch-agent-callout strong,.gmatch-agent-callout small{display:block}
 .gmatch-agent-callout small{font-size:12px;color:var(--guild-muted)}
 .gmatch-root .gn-section{max-width:none;width:100%;margin:0;padding:24px 0 0}
@@ -35,8 +35,8 @@
 .gmatch-root :is(.gn-outline,.gn-inbox-toggle,.gn-inline-actions button){background:var(--guild-panel);color:var(--guild-ink);border-color:var(--guild-line);border-radius:7px;min-height:44px}
 .gmatch-root .gn-section>form.gn-form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(145px,.65fr) auto;gap:12px;align-items:end;padding:0;background:none;border:0;margin:20px 0 14px}
 .gmatch-root .gn-form label{font-size:13px;color:var(--guild-muted)}
-.gmatch-root .gn-form :is(input:not([type=checkbox]),select,textarea){min-width:0;background:var(--guild-panel);border:1px solid #53685b;color:var(--guild-ink);border-radius:7px;min-height:44px;font-size:16px}
-.gmatch-root .gn-form input::placeholder{color:#9aae9f}
+.gmatch-root .gn-form :is(input:not([type=checkbox]),select,textarea){min-width:0;background:var(--guild-panel);border:1px solid var(--guild-control-line);color:var(--guild-ink);border-radius:7px;min-height:44px;font-size:16px}
+.gmatch-root .gn-form input::placeholder{color:var(--guild-placeholder)}
 .gmatch-root .gn-section>form .gn-inline-actions button[type=submit]{background:var(--guild-accent);color:var(--guild-on-accent);border-color:var(--guild-accent)}
 .gmatch-root .gn-filters{margin:0 0 15px;gap:8px;overflow:visible;flex-wrap:wrap;padding:0}
 .gmatch-root .gn-filters button{background:transparent;border:1px solid var(--guild-line);color:var(--guild-muted);border-radius:6px;min-height:44px;padding:9px 12px;white-space:nowrap}
@@ -47,7 +47,7 @@
 .gmatch-root .gn-card:last-child{border-bottom:0}
 .gmatch-root .gn-card :is(h3,.gn-description,.gn-meta,.gn-type){grid-column:1;min-width:0}
 .gmatch-root .gn-card h3{font-size:18px;line-height:1.45;margin:0;color:var(--guild-ink);overflow-wrap:anywhere}
-.gmatch-root .gn-type{padding:0;border-radius:0;background:none;color:var(--guild-accent);font-size:12px}
+.gmatch-root .gn-type{padding:0;border-radius:0;background:none;color:var(--guild-muted);font-size:12px}
 .gmatch-root .gn-description{font-size:14px;line-height:1.7;color:var(--guild-muted);margin:0}
 .gmatch-root .gn-meta{font-size:12px;color:var(--guild-muted);margin:3px 0 0}
 .gmatch-root .gn-card-actions{grid-column:2;grid-row:1/5;align-self:center;flex-wrap:wrap;gap:8px}
@@ -61,12 +61,12 @@
 .gmatch-root :is(.gn-inbox,.gn-modal){background:var(--guild-panel);color:var(--guild-ink);border:1px solid var(--guild-line);border-radius:10px}
 .gmatch-root .gn-modal>p,.gmatch-root .gn-reply-item>span{color:var(--guild-muted)}
 .gmatch-root .gn-reply-item{border-color:var(--guild-line)}
-.gmatch-root .gn-close{color:var(--guild-ink);background:#34453b;min-width:44px;min-height:44px}
-.gmatch-root .gn-chat-messages,.gmatch-root .gn-chat-line,.gmatch-root .gn-line-exchange{background:#233229;color:var(--guild-ink);border-color:var(--guild-line)}
-.gmatch-root .gn-chat-mine{background:#2c4634}
+.gmatch-root .gn-close{color:var(--guild-ink);background:var(--guild-line);min-width:44px;min-height:44px}
+.gmatch-root .gn-chat-messages,.gmatch-root .gn-chat-line,.gmatch-root .gn-line-exchange{background:var(--guild-raised);color:var(--guild-ink);border-color:var(--guild-line)}
+.gmatch-root .gn-chat-mine{background:#3b3329}
 .gmatch-root .gn-chat-line small,.gmatch-root .gn-line-exchange :is(strong,p,a,.gn-line-id){color:var(--guild-muted)}
-.gmatch-root .gn-success{background:#233c2a;color:var(--guild-accent)}
-.gmatch-root .gn-error{background:#402928;color:#ffd0c6}
+.gmatch-root .gn-success{background:var(--guild-success-bg);color:var(--guild-success-ink)}
+.gmatch-root .gn-error{background:var(--guild-error-bg);color:var(--guild-error-ink)}
 .gmatch-root .gn-success button{color:inherit}
 .gmatch-root .gh-dialog{color-scheme:light}
 .gmatch-footer{max-width:1120px;margin:auto;padding:18px 28px 32px;display:flex;gap:18px;border-top:1px solid var(--guild-line);font-size:13px;color:var(--guild-muted);flex-wrap:wrap}
@@ -75,3 +75,8 @@
 @media(max-width:750px){.gmatch-header-inner{gap:8px;padding:12px 18px;flex-wrap:wrap}.gmatch-header nav{order:3;width:100%;gap:24px}.gmatch-account{gap:10px;margin-left:auto}.gmatch-brand{font-size:16px}.gmatch-shell{padding:25px 18px 32px}.gmatch-intro{align-items:stretch;flex-direction:column;gap:16px;padding-bottom:20px}.gmatch-agent-callout{max-width:none;flex-shrink:1}.gmatch-root .gn-section>form.gn-form{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}.gmatch-root .gn-section>form .gn-inline-actions{grid-column:1/-1}.gmatch-root .gn-section>form .gn-inline-actions button{flex:1}.gmatch-root .gn-card{grid-template-columns:1fr;padding:16px}.gmatch-root .gn-card-actions{grid-column:1;grid-row:auto;margin-top:6px}.gmatch-footer{padding:16px 18px 24px}}
 @media(max-width:370px){.gmatch-header-inner{padding:10px 12px}.gmatch-header nav{gap:15px;font-size:13px}.gmatch-primary{padding:8px 10px}.gmatch-shell{padding-inline:12px}.gmatch-root .gn-section>form.gn-form{grid-template-columns:1fr}.gmatch-root .gn-empty{padding:18px}.gmatch-root .gn-filters button{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.gmatch-root *,.gam *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.gmatch-agent-callout:hover{border-color:var(--guild-control-line)}
+.gmatch-agent-callout svg{color:var(--guild-accent)}
+.gmatch-root .gn-filters button.active{box-shadow:inset 0 -2px var(--guild-accent)}
+.gmatch-root .gn-card:hover{background:var(--guild-raised)}
