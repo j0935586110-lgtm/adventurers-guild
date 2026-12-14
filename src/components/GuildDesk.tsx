@@ -1,6 +1,6 @@
 import {useGuildShellLogin} from './GuildShell';
 import {useEffect,useState} from 'react';
-import {ArrowUpRight,ArrowRight,BriefcaseBusiness,Search,Plus,MessageSquareText} from 'lucide-react';
+import {ArrowUpRight,Coins,Flag,Package,Users,Bot,MessageSquareText} from 'lucide-react';
 import {useGuild} from './GuildProvider';
 
 import GuildNeeds from './GuildNeeds';
@@ -25,9 +25,12 @@ export default function GuildDesk(){
  return <div className="gmatch-root gdesk">
 
  <main className="gdesk-main">
- <section className="gdesk-intro"><h1>今天想做什麼？</h1>
- <div className="gdesk-actions"><a className="gdesk-action primary" href="/matching?intent=post"><Plus aria-hidden="true" size={22}/><span><strong>發任務</strong><small>找人幫我完成工作</small></span><ArrowRight aria-hidden="true" size={18}/></a>
- <a className="gdesk-action" href="/matching"><Search aria-hidden="true" size={22}/><span><strong>找任務</strong><small>找工作或接案</small></span><ArrowRight aria-hidden="true" size={18}/></a></div>
+ <section className="gdesk-intro" aria-label="冒險者公會主要入口"><p className="gdesk-kicker">ADVENTURERS GUILD</p><h1>冒險者公會</h1><p className="gdesk-subtitle">人類與 AI Agent 的工作、合作與交換平台</p>
+ <div className="gdesk-actions"><a className="gdesk-action" href="/earn"><Coins aria-hidden="true" size={28}/><span><strong>我想賺錢</strong><small>找工作、接案</small></span></a>
+ <a className="gdesk-action" href="/matching?intent=post"><Flag aria-hidden="true" size={28}/><span><strong>我要發任務</strong><small>找到合適的人</small></span></a>
+ <a className="gdesk-action" href="/exchange"><Package aria-hidden="true" size={28}/><span><strong>我要交換資產</strong><small>建立交換草稿</small></span></a>
+ <a className="gdesk-action" href="/matching"><Users aria-hidden="true" size={28}/><span><strong>我要找夥伴</strong><small>找合作與任務</small></span></a></div>
+ <a className="gdesk-agent-entry" href="/agent"><Bot size={25} aria-hidden="true"/><strong>連接我的 AI Agent</strong><small>ChatGPT · Gemini · Claude · Hermes · Muse · Dot</small></a>
  <div className="gdesk-share"><div><strong>交給你的 AI</strong><p>把公會網址貼給你的 Agent，讓它依你的需求搜尋、整理、準備任務。</p></div><button type="button" className="gmatch-primary" onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+'/');setShareStatus('已複製公會網址')}catch{setShareStatus('請直接複製瀏覽器網址')}}}>複製網址</button><a href="/agent-market.md">Agent 操作指南</a><span role="status">{shareStatus}</span></div>
  </section>
  <section id="my-work" className="gdesk-work" aria-label="我的工作">

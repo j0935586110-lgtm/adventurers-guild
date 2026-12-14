@@ -42,7 +42,7 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
   return NEED_CATEGORIES.find(c=>c.value===selected)?.value||'cooperation';
  });
  const [draftTitle,setDraftTitle]=useState(()=>{
-  try{return importDraft?.title||(sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
+  try{return importDraft?.title||(sessionStorage.getItem('guild-need-draft-title')||sessionStorage.getItem('guild-need-draft')||'').slice(0,140);}catch{return '';}
  });
  const [draftDesc,setDraftDesc]=useState(()=>{
   try{return importDraft?.description||(sessionStorage.getItem('guild-need-draft')||'').slice(0,1500);}catch{return '';}
@@ -141,7 +141,7 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
      description:draftDesc.trim(),city});
    try{sessionStorage.removeItem(IMPORT_KEY);}catch{}
    try{await publishNeed(draft.id);}catch(e){setMyOpen(true);setPosting(false);await refreshReplies();throw new Error(t('草稿已建立但尚未確認公開，請在我的任務中重新發布，避免重複刊登。','Draft saved; publication unconfirmed. Retry from My tasks to avoid duplicates.'));}
-   try{sessionStorage.removeItem('guild-need-draft');}catch{}
+   try{sessionStorage.removeItem('guild-need-draft');sessionStorage.removeItem('guild-need-draft-title');}catch{}
    setNotice(t('需求已公開刊登。','Your request is now public.'));
    setPosting(false);setAgreed(false);setDraftTitle('');setDraftDesc('');
    setMyOpen(true);await refresh();await refreshReplies();

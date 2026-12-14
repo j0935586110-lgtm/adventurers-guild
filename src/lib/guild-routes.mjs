@@ -3,6 +3,7 @@ export const categoryAliases=['cooperation','support','resources','events','jobs
 export function guildRoute(path){
  const p=path.replace(/\/+$/,'')||'/';
  if(p==='/'||p==='/desk'||p==='/index.html')return {page:'home',section:'home'};
+ if(p==='/exchange')return {page:'exchange',section:'market'};
  if(p==='/matching')return {page:'market',section:'market'};
  if(p==='/community'||/^\/community\/topic\/\d{1,8}$/.test(p))return {page:'community',section:'community'};
  if(p==='/me'||p==='/profile'||p==='/profile.html'||/^\/adventurers\/[^/]+$/.test(p))return {page:'member',section:'more'};

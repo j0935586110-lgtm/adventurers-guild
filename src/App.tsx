@@ -1,6 +1,7 @@
 import {GuildProvider} from './components/GuildProvider';
 import GuildShell from './components/GuildShell';
 import GuildDesk from './components/GuildDesk';
+import GuildExchange from './components/GuildExchange';
 import GuildMatching from './components/GuildMatching';
 import GuildCommunity from './components/GuildCommunity';
 import GuildMemberHub from './components/GuildMemberHub';
@@ -18,6 +19,7 @@ function Content({page}:{page:string}){
  switch(page){
  case 'home':return <GuildDesk/>;
  case 'market':return <GuildMatching/>;
+ case 'exchange':return <GuildExchange/>;
  case 'community':return <GuildCommunity/>;
  case 'member':return <GuildMemberHub/>;
  case 'agent':return <GuildAgentMarket/>;

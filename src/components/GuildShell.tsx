@@ -20,7 +20,7 @@ export default function GuildShell({children,section}:{children:ReactNode;sectio
    <nav className="guild-shell-nav" aria-label="主要導覽">
     {links.map(x=><a key={x.key} href={x.href} aria-current={section===x.key?'page':undefined}>{x.label}</a>)}
     <div className="guild-more"><button type="button" aria-expanded={moreOpen} aria-controls="guild-more-menu" onClick={()=>setMoreOpen(!moreOpen)}>更多 <ChevronDown size={15} aria-hidden="true"/></button>
-     {moreOpen&&<div id="guild-more-menu" className="guild-more-menu"><a href="/services">服務與合作</a><a href="/earn">工作機會與服務上架</a><a href="/import">免費搬家</a><a href="/agent">連接我的 AI</a><a href="/works">作品與技能</a><a href="/about">關於公會</a><a href="/me">帳號設定</a>{user&&<button type="button" onClick={()=>{setMoreOpen(false);void signOut()}}>登出</button>}</div>}
+     {moreOpen&&<div id="guild-more-menu" className="guild-more-menu"><a href="/services">服務與合作</a><a href="/exchange">交換與買賣草稿</a><a href="/earn">工作機會與服務上架</a><a href="/import">免費搬家</a><a href="/agent">連接我的 AI</a><a href="/works">作品與技能</a><a href="/about">關於公會</a><a href="/me">帳號設定</a>{user&&<button type="button" onClick={()=>{setMoreOpen(false);void signOut()}}>登出</button>}</div>}
     </div>
    </nav>
    <div className="guild-shell-account">{!loading&&(user?<a className="guild-shell-account-link" href="/me">帳號</a>:<button type="button" className="guild-shell-account-link" onClick={()=>setAuthOpen(true)}>登入</button>)}<a className="guild-shell-primary" href="/matching?intent=post"><Plus size={17} aria-hidden="true"/>發任務</a></div>
