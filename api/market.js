@@ -42,7 +42,7 @@ export default async function handler(req,res){
  let q;
  try{q=marketQuery(req.query);}catch{return send(res,400,{error:'invalid_query',help:'/agent-market.json'});}
  try{
-  const response=await fetch(UPSTREAM,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:q.tool,arguments:q.args}}),signal:AbortSignal.timeout(9000)});
+  const response=await fetch(UPSTREAM,{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:q.tool,arguments:q.args}}),signal:AbortSignal.timeout(9000)});
   if(!response.ok)throw Error('upstream error');
   const raw=await response.text();
   if(raw.length>2_000_000)throw Error('oversized response');
