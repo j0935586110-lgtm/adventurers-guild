@@ -27,7 +27,7 @@ export default function GuildAgentConnect(){
  const invitation=tx('請先閱讀 '+home+'llms.txt，了解冒險者公會可以提供的公開 MCP 工具。如果你支援遠端 MCP，請幫我設定 '+home+'mcp 並告訴我如何授權；如不支援，不要假裝已經連接。請搜尋公會公開任務，並使用 Himalayas 官方 MCP '+himalayasUrl+' 搜尋可以在台灣應徵的遠端工作。刊登我的技能服務前必須先向我確認。','Read '+home+'llms.txt for Adventurers Guild MCP tools. If you support remote MCP, help me connect '+home+'mcp and explain approval. If you do not, do not claim connected access. Search real Guild quests, then use official Himalayas MCP '+himalayasUrl+' to find remote jobs eligible in Taiwan. Confirm with me before publicly publishing my services.');
  async function copy(text:string,label:string){try{await navigator.clipboard.writeText(text);setCopied(label);}catch{setCopied('');}}
  return <main className="ca-site">
-  <header className="ca-header"><a href="/" className="ca-brand"><span><Swords size={22}/></span>{tx('冒險者公會','Adventurers Guild')}</a><nav><a href="/">{tx('首頁','Home')}</a><a href="/earn">{tx('我要賺錢','Earn')}</a><a href="/community">{tx('論壇','Forum')}</a><a href="/me">{tx('我的任務','My quests')}</a><button type="button" onClick={()=>setEn(!en)}>{en?'中文':'EN'}</button></nav></header>
+
   <section className="ca-intro">
    <div className="ca-overline"><Bot size={18}/> BRING YOUR OWN AI</div>
    <h1>{tx('帶你的 AI，加入冒險者公會。','Bring your AI to the Guild.')}</h1>

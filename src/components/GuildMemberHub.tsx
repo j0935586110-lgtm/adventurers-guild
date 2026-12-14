@@ -1,12 +1,13 @@
+import {useGuildShellLogin} from './GuildShell';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Award, Bookmark, Coins, ExternalLink, Github, HeartHandshake, LoaderCircle, MessageSquareText, RefreshCw, Save, ShieldCheck, UserRound, Wrench } from 'lucide-react';
 import { useGuild } from './GuildProvider';
 import GuildWorkDesk from './GuildWorkDesk';
-import GuildBottomNav from './GuildBottomNav';
-import {GuildAuthDialog} from './GuildAuthDialog';
+
 import { supabase } from '../lib/supabase';
 import { LEGACY_DEMO_CLIENT_ID } from '../lib/quest-visibility';
 import {getMyLineContact,saveMyLineContact,type LineContact} from '../lib/line-contact';
+import {evaluateTrustBonus} from '../lib/trust-bonus.mjs';
 import './guild-home.css';
 import './guild-member-hub.css';
 
@@ -37,8 +38,8 @@ function getLang(): boolean {
 export default function GuildMemberHub() {
   const { user, profile, loading: authLoading, signOut } = useGuild();
   const [en, setEn] = useState(getLang);
-  const [authOpen,setAuthOpen]=useState(false);
-  const publicId = window.location.pathname.startsWith('/adventurers/') ? window.location.pathname.split('/')[2] : '';
+  const setAuthOpen=useGuildShellLogin();
+  const publicId = window.location.pathname.startsWith('/adventurers/') ? window.location.pathname.split('/')[2] : window.location.pathname.startsWith('/profile') ? new URLSearchParams(location.search).get('id')||'' : '';
   const viewingSelf = !publicId || (!!user && publicId === user.id);
   const target = publicId || user?.id || '';
   const [tab, setTab] = useState<Tab>(()=>{const requested=new URLSearchParams(window.location.search).get('tab');return requested==='explore'?'explore':requested==='desk'?'desk':'quests';});
@@ -260,8 +261,8 @@ export default function GuildMemberHub() {
     <p>{text('登入後即可管理你發布的需求、合作回覆與詢價，不必先選擇個人或企業身分。','Sign in to manage your own needs, replies and inquiries. No account type required.')}</p>
     <button type="button" className="gm-btn" onClick={()=>setAuthOpen(true)}>{text('登入／註冊','Sign in / Sign up')}</button>
     <a className="gm-link" href="/">{text('先探索公開機會','Explore public opportunities')}</a></div>
-    <GuildBottomNav active={window.location.search.includes('tab=desk')?'messages':'account'}/>
-    {authOpen&&<GuildAuthDialog onClose={()=>setAuthOpen(false)}/>}
+
+
   </main>;
 
   if (!fetching && !identity) return <main className="gm-root"><div className="gm-shell gm-empty">
@@ -270,11 +271,17 @@ export default function GuildMemberHub() {
     <a className="gm-btn" href="/">{text('回到冒險者公會','Go to the guild')}</a>
   </div></main>;
 
+  // This inexpensive calculation is not a Hook; early loading/error returns are safe.
+  const trustSource = viewingSelf ? (draft ?? showcase) : showcase;
+  const trustBonus = evaluateTrustBonus({
+    display_name: (viewingSelf ? displayNameDraft : '') || identity?.display_name || '',
+    github_login: trustSource?.github_login ?? '',
+    forum_username: trustSource?.forum_username ?? '',
+    tagline: trustSource?.tagline ?? '',
+    featured_repositories: trustSource?.featured_repositories ?? [],
+  });
   return <main className="gm-root">
-    <header className="gm-topbar"><div className="gm-shell gm-header">
-      <a className="gm-mark" href="/"><span>G</span> {text('冒險者公會','Adventurers Guild')}</a>
-      <div className="gm-toplinks"><a href="/">{text('首頁','Home')}</a><a href="https://forum.928174.xyz/" target="_blank" rel="noopener noreferrer">{text('論壇','Forum')}</a><button type="button" onClick={() => setEn(!en)}>{en?'中文':'EN'}</button>{user && <button type="button" onClick={() => void signOut()}>{text('登出','Sign out')}</button>}</div>
-    </div></header>
+
     <div className="gm-shell gm-main">
       <div className="gm-profile">
         <div className="gm-avatar">{identity?.avatar_url?<img src={identity.avatar_url} alt="" referrerPolicy="no-referrer" />:<UserRound size={36}/>}</div>
@@ -309,8 +316,24 @@ export default function GuildMemberHub() {
         </div>
         <button className="gm-btn" type="button" disabled={busy} onClick={()=>void saveProfile()}><Save size={17}/>{busy?text('儲存中…','Saving…'):text('儲存公開展示','Save profile')}</button>
       </section>}
-      <nav className="gm-tabs" aria-label={text('會員功能','Member navigation')}>
-        {([{id:'desk',zh:'我的工作台',en:'My workspace'},{id:'quests',zh:'我的任務',en:'My quests'},{id:'saved',zh:'感興趣',en:'Saved'},{id:'explore',zh:'探索任務',en:'Explore'},{id:'works',zh:'作品集',en:'Projects'},{id:'forum',zh:'論壇',en:'Forum'}] as {id:Tab;zh:string;en:string}[])
+      <section className="gm-card" aria-label={text('實名加分狀態','Real-name trust bonus')} style={{marginBottom:'14px'}}>
+          <div className="gm-card-head">
+            <strong><ShieldCheck size={16} style={{verticalAlign:'text-bottom',marginRight:'6px'}}/>{text('實名與公開身分加分（選填）','Optional Real-Name & Public Identity Bonus')}</strong>
+            <span className="gm-pill">{trustBonus.isRealNameBonus ? text(`已獲加分 · ${trustBonus.score} 分`, `Bonus active · ${trustBonus.score} pts`) : text('目前為匿名基本模式', 'Standard anonymous mode')}</span>
+          </div>
+          <p style={{margin:'6px 0 8px',fontSize:'.9rem',opacity:.86}}>
+            {text('不強制實名，匿名一樣可發任務、申請與配對換 LINE；若填寫真實姓名／常用稱呼或連結 GitHub／論壇，任務卡片與申請將顯示「實名加分」徽章並獲優先排序。','Real names are optional. Adding a real name or public GitHub/forum profile gives your tasks and applications a trust bonus badge and priority placement.')}
+          </p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'10px',fontSize:'.85rem'}}>
+            <span>{trustBonus.hasCustomName ? '✅' : '⬜'} {text('自訂實名／稱呼 (+25)','Custom real name (+25)')}</span>
+            <span>{trustBonus.hasGithub ? '✅' : '⬜'} {text('連結 GitHub (+35)','GitHub linked (+35)')}</span>
+            <span>{trustBonus.hasForum ? '✅' : '⬜'} {text('連結論壇帳號 (+20)','Forum linked (+20)')}</span>
+            <span>{trustBonus.hasTagline ? '✅' : '⬜'} {text('專長簡介 (+10)','Tagline (+10)')}</span>
+            <span>{trustBonus.hasRepos ? '✅' : '⬜'} {text('代表作品 (+10)','Featured repos (+10)')}</span>
+          </div>
+        </section>
+        <nav className="gm-tabs" aria-label={text('會員功能','Member navigation')}>
+        {([{id:'desk',zh:'服務合作紀錄',en:'My workspace'},{id:'quests',zh:'我的任務',en:'My quests'},{id:'saved',zh:'感興趣',en:'Saved'},{id:'explore',zh:'探索任務',en:'Explore'},{id:'works',zh:'作品集',en:'Projects'},{id:'forum',zh:'論壇',en:'Forum'}] as {id:Tab;zh:string;en:string}[])
           .filter(x => viewingSelf || x.id==='quests' || x.id==='works' || x.id==='forum')
           .map(x=><button key={x.id} type="button" className={tab===x.id?'gm-active':''} onClick={()=>setTab(x.id)}>{en?x.en:x.zh}</button>)}
       </nav>
@@ -351,6 +374,6 @@ export default function GuildMemberHub() {
       </section>}
       <footer className="gm-footer"><HeartHandshake size={16}/>{text('真實任務與作品才會建立信譽；不提供每日登入 G 幣。','Only real, verified contributions build reputation; no daily G-Coin reward.')}</footer>
     </div>
-    {viewingSelf&&<GuildBottomNav active={tab==='desk'?'messages':'account'}/>}
+
   </main>;
 }

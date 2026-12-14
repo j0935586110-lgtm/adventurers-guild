@@ -5,7 +5,7 @@ const home=read('src/components/GuildChatHome.tsx');
 const board=read('src/components/GuildBulletin.tsx');
 const hub=read('src/components/GuildMemberHub.tsx');
 const desk=read('src/components/GuildWorkDesk.tsx');
-const bottom=read('src/components/GuildBottomNav.tsx');
+const shell=read('src/components/GuildShell.tsx');
 const earn=read('src/components/GuildEarn.tsx');
 assert(home.includes('<GuildBulletin ')&&home.includes('guild-actions'),'home integrates live board');
 assert(home.includes('createNeedDraft')&&home.includes('publishNeed'),'existing need confirmation retained');
@@ -19,10 +19,10 @@ assert(hub.includes(".select('id,display_name').single()")&&hub.includes('update
 assert(hub.includes('Array.from(newDisplayName).length > 40')&&hub.includes('!newDisplayName'),'invalid nickname rejected');
 assert(!hub.includes('.update({ reputation_points:')&&!hub.includes('.update({ balance_g_coin:'),'member rename never alters earned value');
 
-assert(hub.includes('setAuthOpen(true)')&&hub.includes('<GuildAuthDialog onClose'),'member auth directly accessible');
+assert(hub.includes('setAuthOpen(true)')&&hub.includes('useGuildShellLogin()')&&shell.includes('<GuildAuthDialog onClose'),'member auth directly accessible');
 assert(desk.includes('listIncomingInquiries')&&desk.includes('listMyReplies'),'inbox reads actual user records');
 assert(desk.includes('quoteInquiry(')&&desk.includes('decideReply('),'authorized existing actions');
-assert(bottom.includes('href="/me?tab=desk"')&&bottom.includes('href="/?post=1"'),'navigation works');
+assert(shell.includes('href="/me"')&&shell.includes('href="/matching?intent=post"'),'navigation works');
 assert(earn.includes('id="publish-service"'),'services anchored to publication form');
 assert(!/createMock|fakeTask|demoJob/.test(home+board+desk),'no demo generators');
 console.log('guild-ui-contract: 17 assertions passed');

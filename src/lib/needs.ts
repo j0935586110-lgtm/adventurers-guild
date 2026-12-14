@@ -10,8 +10,8 @@ export interface GuildNeedReply {
   status:'sent'|'accepted'|'declined'; created_at:string;
 }
 export const NEED_CATEGORIES: {value:NeedKind, zh:string,en:string}[]=[
- {value:'cooperation',zh:'找合作伙伴',en:'Find partners'},
- {value:'hiring',zh:'找員工／人才',en:'Hire people'},
+ {value:'cooperation',zh:'發任務／找合作',en:'Post tasks / find partners'},
+ {value:'hiring',zh:'徵才／兼職',en:'Hire / part-time jobs'},
  {value:'jobs',zh:'找工作／接案',en:'Find work'},
  {value:'support',zh:'找支援',en:'Find help'},
  {value:'resources',zh:'找資源',en:'Find resources'},
@@ -38,6 +38,10 @@ export async function listPublishedNeeds(opts:{kind?:string;keyword?:string;city
  const {data,error}=await q.order('created_at',{ascending:false}).limit(40);
  if(error)throw err(error);return(data||[]) as GuildNeed[];
 }
+export async function listMyNeeds(ownerId:string):Promise<GuildNeed[]>{
+ const {data,error}=await supabase.from('guild_needs').select(cols).eq('owner_id',ownerId).order('created_at',{ascending:false}).limit(100);
+ if(error)throw err(error);return(data||[]) as GuildNeed[];
+}
 export async function createNeedDraft(owner_id:string,params:{kind:NeedKind;title:string;description:string;city:string}):Promise<GuildNeed>{
  const {data,error}=await supabase.from('guild_needs').insert({...params,owner_id,status:'draft'}).select(cols).single();
  if(error||!data)throw err(error);return data as GuildNeed;
@@ -47,12 +51,12 @@ export async function publishNeed(id:string):Promise<GuildNeed>{
  if(error||!data)throw err(error);return data as GuildNeed;
 }
 export async function closeNeed(id:string):Promise<void>{
- const {error}=await supabase.from('guild_needs').update({status:'closed'}).eq('id',id);
- if(error)throw err(error);
+ const {data,error}=await supabase.from('guild_needs').update({status:'closed'}).eq('id',id).eq('status','published').select('id,status').single();
+ if(error||data?.id!==id||data.status!=='closed')throw err(error||{message:'未確認結束刊登，請重新整理。'});
 }
 export async function replyToNeed(userId:string,needId:string,message:string):Promise<void>{
- const {error}=await supabase.from('guild_need_replies').insert({sender_id:userId,need_id:needId,message,status:'sent'});
- if(error)throw err(error);
+ const {data,error}=await supabase.from('guild_need_replies').insert({sender_id:userId,need_id:needId,message,status:'sent'}).select('id,need_id,sender_id,status').single();
+ if(error||!data?.id||data.need_id!==needId||data.sender_id!==userId||data.status!=='sent')throw err(error||{message:'未確認申請送達，請重新整理。'});
 }
 export async function listMyReplies():Promise<GuildNeedReply[]>{
  const {data,error}=await supabase.from('guild_need_replies').select('id,need_id,sender_id,message,status,created_at')
@@ -60,8 +64,8 @@ export async function listMyReplies():Promise<GuildNeedReply[]>{
  if(error)throw err(error);return(data||[]) as GuildNeedReply[];
 }
 export async function decideReply(id:string,status:'accepted'|'declined'):Promise<void>{
- const {error}=await supabase.from('guild_need_replies').update({status}).eq('id',id).eq('status','sent');
- if(error)throw err(error);
+ const {data,error}=await supabase.from('guild_need_replies').update({status}).eq('id',id).eq('status','sent').select('id,status').single();
+ if(error||data?.id!==id||data.status!==status)throw err(error||{message:'未確認回覆更新，請重新整理。'});
 }
 export async function reportNeed(needId:string,reporterId:string,reason:string):Promise<void>{
  const {error}=await supabase.from('guild_need_reports').insert({need_id:needId,reporter_id:reporterId,reason});
@@ -93,4 +97,22 @@ export async function isNeedChatBlocked(replyId:string):Promise<boolean>{
  const {data,error}=await supabase.from('guild_need_chat_blocks').select('reply_id')
   .eq('reply_id',replyId).maybeSingle();
  if(error)throw err(error);return !!data;
+}
+
+export async function listExchangeEvents(replyId:string,userId:string,replySender:string):Promise<{other:string;messages:NeedChatMessage[]}>{
+ // Re-read accepted reply and parent owner under existing row-level security.
+ const {data:reply,error:re}=await supabase.from('guild_need_replies').select('id,need_id,sender_id,status').eq('id',replyId).single();
+ if(re||!reply||reply.status!=='accepted'||reply.sender_id!==replySender)throw new Error('合作尚未確認');
+ const {data:need,error:ne}=await supabase.from('guild_needs').select('owner_id').eq('id',reply.need_id).single();
+ if(ne||!need||![need.owner_id,reply.sender_id].includes(userId)||need.owner_id===reply.sender_id)throw new Error('無法確認合作身分');
+ const other=userId===need.owner_id?reply.sender_id:need.owner_id;
+ const messages:NeedChatMessage[]=[];
+ for(let offset=0;offset<1000;offset+=100){
+  const {data,error}=await supabase.from('guild_need_messages').select('id,reply_id,sender_id,content,created_at')
+   .eq('reply_id',replyId).like('content','guild.exchange.event/1:%').order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+99);
+  if(error)throw err(error);
+  messages.push(...((data||[]) as NeedChatMessage[]));
+  if((data||[]).length<100)return {other,messages};
+ }
+ throw new Error('交付紀錄超過安全讀取範圍');
 }

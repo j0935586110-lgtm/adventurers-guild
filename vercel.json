@@ -1,6 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/exchange",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/desk",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/import",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/agent",
+      "destination": "/index.html"
+    },
+    {
       "source": "/matching",
       "destination": "/index.html"
     },
@@ -39,6 +55,30 @@
     {
       "source": "/adventurers/:id",
       "destination": "/index.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/task",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/works",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dating",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -50,6 +90,98 @@
           "value": "noindex, nofollow"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/desk",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/legacy",
+      "destination": "/services",
+      "permanent": false
+    },
+    {
+      "source": "/ai",
+      "destination": "/agent",
+      "permanent": false
+    },
+    {
+      "source": "/profile.html",
+      "destination": "/profile",
+      "permanent": false
+    },
+    {
+      "source": "/task.html",
+      "destination": "/task",
+      "permanent": false
+    },
+    {
+      "source": "/discover.html",
+      "destination": "/about",
+      "permanent": false
+    },
+    {
+      "source": "/works.html",
+      "destination": "/works",
+      "permanent": false
+    },
+    {
+      "source": "/dating.html",
+      "destination": "/dating",
+      "permanent": false
+    },
+    {
+      "source": "/cooperation.html",
+      "destination": "/matching?kind=cooperation",
+      "permanent": false
+    },
+    {
+      "source": "/support.html",
+      "destination": "/matching?kind=support",
+      "permanent": false
+    },
+    {
+      "source": "/resources.html",
+      "destination": "/matching?kind=resources",
+      "permanent": false
+    },
+    {
+      "source": "/events.html",
+      "destination": "/matching?kind=events",
+      "permanent": false
+    },
+    {
+      "source": "/jobs.html",
+      "destination": "/matching?kind=jobs",
+      "permanent": false
+    },
+    {
+      "source": "/hiring.html",
+      "destination": "/matching?kind=hiring",
+      "permanent": false
+    },
+    {
+      "source": "/clubs.html",
+      "destination": "/matching?kind=clubs",
+      "permanent": false
+    },
+    {
+      "source": "/friends.html",
+      "destination": "/matching?kind=friends",
+      "permanent": false
+    },
+    {
+      "source": "/sports.html",
+      "destination": "/matching?kind=sports",
+      "permanent": false
     }
   ]
 }

@@ -1,0 +1,40 @@
+@import "./guild-workspace-theme.css";
+.gam{min-height:100dvh;background:var(--guild-bg);color:var(--guild-ink);padding:0 max(20px,calc((100vw - 1064px)/2));font:15px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-wrap:anywhere;color-scheme:dark}
+.gam *{box-sizing:border-box}
+.gam a{color:var(--guild-accent);text-decoration:none}
+.gam a:focus-visible,.gam button:focus-visible{outline:2px solid var(--guild-focus);outline-offset:3px}
+.gam-header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;padding:17px 0;border-bottom:1px solid var(--guild-line)}
+.gam-header>a{font-size:19px;font-weight:750;color:var(--guild-ink)}
+.gam-header small{font-size:10px;color:var(--guild-muted)}
+.gam nav,.gam footer,.gam-resources{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.gam nav a,.gam footer a,.gam-resources a{display:inline-flex;align-items:center;min-height:44px}
+.gam-hero{padding:34px 0 26px;border-bottom:1px solid var(--guild-line)}
+.gam .gam-kicker{color:var(--guild-muted);letter-spacing:.13em;font-size:12px;margin:0 0 10px}
+.gam h1{font-size:clamp(34px,5.5vw,58px);line-height:1.23;margin:0 0 15px;letter-spacing:-.035em;font-weight:750}
+.gam p{color:var(--guild-muted);margin:8px 0;line-height:1.7}
+.gam-hero>p{max-width:650px}
+.gam-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 8px}
+.gam button,.gam-actions a{font:inherit;border:1px solid var(--guild-accent);border-radius:7px;background:var(--guild-accent);color:var(--guild-on-accent);padding:9px 14px;cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.gam-actions a{background:transparent;color:var(--guild-accent)}
+.gam button:disabled{opacity:.65;cursor:not-allowed}
+.gam .gam-supported{font-size:12px}
+.gam-guide{padding:22px 0 0}
+.gam h2{font-size:21px;margin:0 0 14px}
+.gam-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:32px;padding:24px 0;border-top:1px solid var(--guild-line)}
+.gam-row>div{min-width:0}
+.gam-row h3{font-size:19px;line-height:1.4;margin:5px 0 8px}
+.gam-row small{font-size:12px;color:var(--guild-muted)}
+.gam-row-detail{display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+.gam-row-detail p{margin:0}
+.gam-link{font-weight:700;font-size:16px}
+.gam-endpoint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;align-self:stretch}
+.gam code{flex:1;min-width:0;font-size:12px;padding:10px;background:var(--guild-inset);color:var(--guild-ink);border:1px solid var(--guild-line);border-radius:6px;overflow-wrap:anywhere;display:block}
+.gam-endpoint button{background:transparent;border-color:var(--guild-control-line);color:var(--guild-accent);font-size:13px;white-space:nowrap}
+.gam-resources{gap:16px}
+.gam .gam-copy-status{font-size:13px;min-height:22px;margin:0}
+.gam footer{border-top:1px solid var(--guild-line);padding:14px 0 30px;font-size:13px;gap:14px}
+@media(max-width:650px){.gam-header{padding:12px 0;gap:6px}.gam-header>a{font-size:17px}.gam nav{gap:12px}.gam nav a{font-size:13px}.gam-hero{padding-top:25px}.gam-row{grid-template-columns:1fr;gap:14px;padding:20px 0}.gam-endpoint code{flex-basis:100%}.gam-actions{gap:8px}.gam-resources{gap:10px}}
+@media(prefers-reduced-motion:reduce){.gam *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.gam button:not(:disabled):hover{background:var(--guild-hover);color:var(--guild-on-accent)}
+.gam-endpoint button:not(:disabled):hover{background:var(--guild-raised);color:var(--guild-ink)}

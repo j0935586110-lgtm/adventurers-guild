@@ -1,0 +1,11 @@
+.guild-import .guild-import-field{display:grid;gap:7px;align-self:stretch;width:100%;font-size:14px;font-weight:650;color:var(--guild-ink)}
+.guild-import textarea,.guild-import input[type=file]{width:100%;min-width:0;padding:12px;background:var(--guild-inset);border:1px solid var(--guild-control-line);color:var(--guild-ink);border-radius:7px;font:inherit}
+.guild-import textarea{resize:vertical;font-family:monospace}
+.guild-import :is(textarea,input):focus-visible{outline:2px solid var(--guild-focus);outline-offset:3px}
+.guild-import-prompt{font:13px/1.65 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;background:var(--guild-inset);padding:12px}
+.guild-import details{max-width:100%;color:var(--guild-muted)}
+.guild-import-preview{padding:22px;border:1px solid var(--guild-line);background:var(--guild-panel);border-radius:9px;margin:18px 0}
+.guild-import-description{white-space:pre-wrap;overflow-wrap:anywhere}
+.guild-import-consent{display:flex;align-items:flex-start;gap:10px;margin:18px 0;color:var(--guild-ink)}
+.guild-import-consent input{width:20px;height:20px;flex-shrink:0}
+.guild-import .guild-import-error{padding:12px;background:var(--guild-error-bg);color:var(--guild-error-ink);border-radius:7px}

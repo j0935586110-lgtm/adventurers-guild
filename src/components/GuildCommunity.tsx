@@ -65,30 +65,17 @@ export default function GuildCommunity(){
     return ()=>ctl.abort();
   },[topicId,cid]);
   return <main className="gc-root">
-    <header className="gc-header"><div className="gc-shell gc-nav">
-      <a href="/" className="gc-brand"><span>G</span> {tx('冒險者公會','Adventurers Guild')}</a>
-      <nav className={'gc-links '+(menu?'gc-links-open':'')} aria-label={tx('導覽選單','Navigation')} id="gc-nav-links">
-        <a href="/">{tx('找人與機會','Find opportunities')}</a>
-        <a href="/me">{tx('我的冒險者','My profile')}</a>
-        <a className="gc-active" href="/community">{tx('論壇','Community')}</a>
-        <a href="/ai">{tx('AI 與 MCP','AI / MCP')}</a>
-      </nav>
-      <div className="gc-actions">
-        {user?<a href="/me" className="gc-signin">{tx('我的會員','Account')}</a>:<a href="/?auth=1&next=community" className="gc-signin">{tx('登入／註冊','Sign in')}</a>}
-        <button type="button" className="gc-lang" onClick={()=>setEn(!en)}>{en?'中文':'EN'}</button>
-        <button type="button" className="gc-menu-toggle" onClick={()=>setMenu(!menu)} aria-label={tx('開關選單','Toggle menu')} aria-controls="gc-nav-links" aria-expanded={menu}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
-      </div>
-    </div></header>
+
     <div className="gc-shell gc-body">
-      <div className="gc-intro">
+      {!topicId&&<div className="gc-intro">
         <div className="gc-label"><MessageCircle size={16}/>{tx('公會論壇','GUILD COMMUNITY')}</div>
-        <h1>{tx('分享經驗、討論問題，','Share ideas, ask questions,')}<br/><span>{tx('一起完成任務。','work together.')}</span></h1>
+        <h1>{tx('論壇','Community')}</h1>
         <p>{tx('這裡就是台灣 AI 論壇。文章與討論直接在公會閱讀，沿用原本的 NodeBB 資料。','Read Taiwan AI Forum discussions right inside the guild, powered by the original NodeBB community.')}</p>
         <div className="gc-intro-actions">
           <a href="https://forum.928174.xyz/login" target="_blank" rel="noopener noreferrer" className="gc-primary"><MessageSquareText size={17}/>{tx('登入論壇發文','Sign in to post')} <ExternalLink size={14}/></a>
           <a href="/me" className="gc-outline"><UsersRound size={17}/>{tx('我的冒險者檔案','My adventurer profile')}</a>
         </div>
-      </div>
+      </div>}
       <div className="gc-layout">
         <aside className="gc-aside">
           <strong>{tx('討論看板','Categories')}</strong>
@@ -123,7 +110,7 @@ export default function GuildCommunity(){
           </article>}
         </section>
       </div>
-      <footer className="gc-footer"><span>ADVENTURERS GUILD × TAIWAN AI FORUM</span><a href="/">{tx('回到公會','Back to guild')}</a></footer>
+
     </div>
   </main>;
 }
