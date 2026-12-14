@@ -1,3 +1,4 @@
+import market from '../api/market.js';
 import community from '../api/community.js';
 import forumProfile from '../api/forum-profile.js';
 import githubAsset from '../api/github-asset.js';
@@ -5,10 +6,13 @@ import opportunities from '../api/opportunities.js';
 import taiwanOpportunities from '../api/taiwan-opportunities.js';
 
 const handlers=new Map([
+ ['/api/market',market],
  ['/api/community',community],['/api/forum-profile',forumProfile],
  ['/api/github-asset',githubAsset],['/api/opportunities',opportunities],
  ['/api/taiwan-opportunities',taiwanOpportunities]
 ]);
+import vercelConfig from '../vercel.json' with { type: 'json' };
+const redirects = new Map(vercelConfig.redirects.map(r=>[r.source,r]));
 const PUBLIC_MCP='https://wrwsjlydozfzejixofwm.supabase.co/functions/v1/guild-community-mcp-v1';
 const routes=/^\/(?:agent|exchange|matching|desk|services|legacy|import|works|about|discover\.html|index\.html|profile(?:\.html)?|task(?:\.html)?|dating(?:\.html)?|works\.html|oauth\/consent|earn|me|community|ai|connect|community\/topic\/[^/]+|adventurers\/[^/]+)\/?$/;
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
@@ -48,6 +52,12 @@ export function makeWorker(upstreamFetch=fetch){
    return handler?adapt(handler,request,url):json({error:'unknown_api'},404);
   }
   if(!['GET','HEAD'].includes(request.method))return json({error:'method_not_allowed'},405,{Allow:'GET, HEAD'});
+  const redirect=redirects.get(path);
+  if(redirect){
+   const destination=new URL(redirect.destination,url);
+   for(const [k,v] of url.searchParams)if(!destination.searchParams.has(k))destination.searchParams.append(k,v);
+   return Response.redirect(destination,redirect.permanent?308:307);
+  }
   if(!env?.ASSETS)return json({error:'assets_unavailable'},503);
   const spa=path==='/'||routes.test(path);
   const target=spa?new Request(new URL('/index.html',url),{method:request.method}):request;

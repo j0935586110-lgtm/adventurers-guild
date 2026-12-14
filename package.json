@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.mjs",
-    "test:delivery:rls": "bash tests/run_delivery_rls_local.sh supabase/proposals/guild_delivery_receipt_guard_20261214.sql"
+    "test:delivery:rls": "bash tests/run_delivery_rls_local.sh supabase/proposals/guild_delivery_receipt_guard_20261214.sql",
+    "deploy": "GUILD_CLOUDFLARE=1 cf deploy",
+    "build:cloudflare": "GUILD_CLOUDFLARE=1 cf build"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
@@ -24,12 +26,14 @@
     "react-i18next": "^17.0.8"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@types/node": "^22.14.0",
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "autoprefixer": "^10.4.21",
+    "cf": "1.1.0",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
-    "vite": "^6.2.3"
+    "vite": "7.3.8"
   }
 }

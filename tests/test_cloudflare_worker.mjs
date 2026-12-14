@@ -15,7 +15,7 @@ test('all known SPA routes and consent security headers',async()=>{
 });
 test('existing handlers reject bad input and missing API cannot become HTML',async()=>{
  const w=makeWorker();
- for(const p of ['/api/github-asset?url=http://example.test','/api/taiwan-opportunities?zip=no','/api/opportunities?q=no','/api/forum-profile?username=bad%2Fname','/api/community?id=1&id=2']){
+ for(const p of ['/api/market?view=invalid','/api/github-asset?url=http://example.test','/api/taiwan-opportunities?zip=no','/api/opportunities?q=no','/api/forum-profile?username=bad%2Fname','/api/community?id=1&id=2']){
   const r=await w.fetch(req(p),env);assert.equal(r.status,400,p);
  }
  assert.equal((await w.fetch(req('/api/missing'),env)).status,404);
@@ -39,4 +39,9 @@ test('public MCP streams body and preserves protocol headers but never credentia
 test('unexpected MCP redirects and outages fail closed',async()=>{
  assert.equal((await makeWorker(async()=>new Response(null,{status:302,headers:{location:'https://other.example'}})).fetch(req('/mcp'),env)).status,502);
  assert.equal((await makeWorker(async()=>{throw Error('unavailable')}).fetch(req('/mcp'),env)).status,502);
+});
+
+test('legacy redirects preserve canonical routes and query parameters',async()=>{
+ const w=makeWorker(); const r=await w.fetch(req('/jobs.html?city=Taipei'),env);
+ assert.equal(r.status,307);assert.equal(r.headers.get('location'),'https://preview.example/matching?kind=jobs&city=Taipei');
 });

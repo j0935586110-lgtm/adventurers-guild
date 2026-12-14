@@ -1,4 +1,19 @@
-# Cloudflare isolation preview
-This is a portable Workers Fetch handler, not a production deployment. Reuses all five existing read-only API handlers, the existing Vite build, and public MCP upstream. The protected member MCP remains at the original Supabase OAuth resource/issuer. No OAuth token, cookie or secret is forwarded to the public MCP. No changes to production DNS, database, R2, or payments.
-For Cloudflare CLI projects use cf CLI discovery to configure Worker entry cloudflare/worker.mjs, assets dist, binding ASSETS, worker-first /api/*, /mcp, /mcp/*, /oauth/consent and SPA route handling. Worker-first all requests is a valid preview option; disable SPA fallback in assets binding because Worker handles explicit SPA routes. Build with npm run build. Use separate preview name and verify Google redirect allowlist before authenticated testing. No deployed worker or live OAuth verification is claimed.
-Run node --test tests/test_cloudflare_worker.mjs. Live upstream connectivity and actual CF runtime verification still required.
+# Cloudflare Workers release
+
+The existing Vite application is served as Workers Static Assets, and the Fetch adapter reuses the six read-only API handlers plus the anonymous public MCP. The protected member MCP and Supabase OAuth issuer remain unchanged. No member token or cookie is forwarded to the public MCP.
+
+## Reproducible build
+Use Node 22+ and the committed lockfile.
+- `npm ci`
+- `npm run typecheck`
+- `npm test`
+- `npm run build:cloudflare`
+
+For the existing Vercel fallback, `npm run build` still builds the regular Vite app without the Cloudflare plugin.
+
+## Deployment
+Use the Cloudflare Workers GitHub integration for this repository only. The Worker name is adventurers-guild; production branch should be main after acceptance. Build command: `npm run typecheck && npm test && npm run build:cloudflare`. Deploy command: `npx cf deploy --prebuilt`. Alternatively, run those commands with an authenticated, scoped cf CLI session. Do not commit tokens.
+
+Before changing the production URL or DNS: verify the Worker deployment/version and live homepage, hashed assets, /profile, /agent, /agent-market.json, /api/market (valid and invalid input), /mcp initialize and list tools, legacy redirects, OAuth consent headers and authenticated Google login on the new origin. Add the new approved origin to the existing OAuth redirect allowlist as necessary. Update canonical/SEO links only after the origin is chosen and accepted.
+
+Keep the previous Vercel site and Supabase database unchanged for rollback. No live Cloudflare deployment or OAuth verification is claimed by a local build.
