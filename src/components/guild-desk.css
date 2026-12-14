@@ -1,42 +1,577 @@
-.gdesk{font-family:system-ui,"Noto Sans TC",sans-serif;min-height:100dvh}
-.gdesk-header{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--guild-line)}
-.gdesk-brand{display:inline-flex;align-items:center;gap:8px;color:var(--guild-ink);font-weight:750;text-decoration:none;white-space:nowrap}
-.gdesk-header nav{display:flex;align-items:center;gap:18px}
-.gdesk-header nav :is(a,button){background:none;border:0;color:var(--guild-muted);text-decoration:none;font:inherit;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
-.gdesk-main{max-width:800px;margin:auto;padding:36px 24px 32px;display:flex;flex-direction:column;gap:28px}
-.gdesk-label{font-size:13px;color:var(--guild-muted);margin:0 0 8px}
-.gdesk h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.035em;line-height:1.25;margin:0 0 20px;color:var(--guild-ink);font-weight:750}
-.gdesk h2{font-size:20px;font-weight:650;margin:0 0 10px;color:var(--guild-ink)}
-.gdesk-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.gdesk-action{display:flex;align-items:center;gap:12px;padding:20px 16px;border-radius:10px;border:1px solid var(--guild-control-line);text-decoration:none;background:var(--guild-panel);color:var(--guild-ink)}
-.gdesk-action.primary{background:var(--guild-accent);color:var(--guild-on-accent);border-color:var(--guild-accent)}
-.gdesk-action span{flex:1;min-width:0;display:flex;flex-direction:column}
-.gdesk-action strong{font-size:18px;font-weight:750}
-.gdesk-action small{font-size:13px;line-height:1.5}
-.gdesk-action:not(.primary) small{color:var(--guild-muted)}
-.gdesk-action svg{flex-shrink:0}
-.gdesk-work,.gdesk-community{padding-top:24px;border-top:1px solid var(--guild-line);min-width:0}
-.gdesk-work>p,.gdesk-community>p{color:var(--guild-muted);margin:0 0 14px}
-.gdesk .gn-section{padding:0;max-width:none;width:100%}
-.gdesk .gn-inbox{margin:12px 0 0;padding:16px}
-.gdesk .gn-inbox h3{font-size:15px}
-.gdesk .gn-reply-item{display:grid;gap:7px;overflow-wrap:anywhere}
-.gdesk .gn-reply-item button{justify-self:start}
-.gdesk .gn-top>div:first-child p{display:none}
-.gdesk .gn-top h2{font-size:20px}
-.gdesk-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.gdesk-section-head h2,.gdesk-section-head a{display:flex;align-items:center;gap:7px}
-.gdesk-section-head a,.gdesk-community>p a{color:var(--guild-accent);text-decoration:none;min-height:44px;white-space:nowrap;font-size:14px}
-.gdesk-topics{display:flex;flex-direction:column}
-.gdesk-topics a{padding:12px 0;min-height:44px;border-bottom:1px solid var(--guild-line);display:flex;justify-content:space-between;align-items:center;gap:12px;overflow-wrap:anywhere;font-size:14px;color:var(--guild-ink);text-decoration:none}
-.gdesk-topics a:last-child{border-bottom:0}
-.gdesk-topics svg{flex-shrink:0;color:var(--guild-muted)}
-.gdesk-tools{border-top:1px solid var(--guild-line);display:flex;gap:12px 20px;flex-wrap:wrap;padding-top:14px}
-.gdesk-tools a{min-height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--guild-muted);font-size:13px;text-decoration:none}
-@media(max-width:520px){.gdesk-header{padding:12px 16px;flex-wrap:wrap}.gdesk-header nav{gap:14px;font-size:13px}.gdesk-main{padding:24px 16px;gap:23px}.gdesk-actions{gap:9px}.gdesk-action{padding:14px 11px;gap:8px;align-items:flex-start}.gdesk-action>svg:last-child{display:none}.gdesk-action>svg:first-child{width:18px;height:18px;margin-top:4px}.gdesk-action strong{font-size:16px}.gdesk-action small{font-size:12px}.gdesk .gn-inbox{padding:12px}}
-@media(max-width:340px){.gdesk-actions{grid-template-columns:1fr}.gdesk-header nav{gap:9px}}
+/* Beta home: charcoal & warm gold editorial layout. */
+.gdesk {
+ font-family: "DM Sans", "Noto Sans TC", system-ui, sans-serif;
+ min-height: 0;
+ color: var(--guild-ink);
+}
 
-.gdesk-share{margin-top:14px;padding:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.gdesk-share>div{flex:1;min-width:190px}.gdesk-share strong{font-size:15px}.gdesk-share p{margin:3px 0;color:var(--guild-muted);font-size:13px}.gdesk-share a{color:var(--guild-muted);font-size:13px}.gdesk-share [role=status]{width:100%;font-size:13px;color:var(--guild-accent)}.gdesk-share [role=status]:empty{display:none}
+.gdesk-main,
+.guild-app .gdesk-main {
+ max-width: 1120px;
+ margin: 0 auto;
+ padding: 40px 24px 64px;
+ display: flex;
+ flex-direction: column;
+ gap: 52px;
+}
 
-/* Release candidate: four clear paths, charcoal and warm gold. */
-.gdesk-intro{background:#222222;border:1px solid #4d4435;border-radius:18px;padding:clamp(18px,5vw,40px);text-align:center}.gdesk-kicker{margin:0 0 8px;color:#c8a66b;letter-spacing:.15em;font-size:12px;font-weight:650}.gdesk-intro h1{margin:0;color:#e8c88b}.gdesk-subtitle{color:#ded9d0;font-size:15px;line-height:1.6;margin:10px 0 24px}.gdesk-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gdesk-action{min-width:0;min-height:112px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#282725;border:1px solid #65543a;color:#eee5d4;padding:16px 8px}.gdesk-action>svg:first-child{color:#d7b77c;width:28px;height:28px;margin:0;display:block}.gdesk-action span{flex:initial;gap:3px}.gdesk-action strong{font-size:clamp(15px,3.4vw,18px)}.gdesk-action small{font-size:12px}.gdesk-action:hover,.gdesk-agent-entry:hover{border-color:#e8c88b;background:#383229}.gdesk-action:focus-visible,.gdesk-agent-entry:focus-visible{outline:2px solid #f8dba5;outline-offset:3px}.gdesk-agent-entry{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:5px 9px;margin-top:14px;padding:16px 10px;background:#34302a;border:1px solid #65543a;border-radius:10px;color:#eee5d4;text-decoration:none}.gdesk-agent-entry svg{color:#d7b77c}.gdesk-agent-entry small{grid-column:1/-1;font-size:12px;color:#bcb5a9;line-height:1.6}.gdesk-share{text-align:left}.gdesk-share>div{min-width:0}.gdesk-action>svg:last-child{display:block}@media(max-width:360px){.gdesk-intro{padding:16px 10px}.gdesk-actions{gap:8px}.gdesk-action{padding:13px 4px}.gdesk-agent-entry small{font-size:11px}}
+/* 1. Hero */
+.gdesk-hero {
+ border-radius: 16px;
+ border: 1px solid rgba(232, 188, 121, 0.24);
+ background:
+  radial-gradient(ellipse 80% 65% at 50% -15%, rgba(232, 188, 121, 0.14), transparent 70%),
+  linear-gradient(180deg, #1f1e21 0%, #171619 100%);
+ box-shadow: inset 0 1px 0 rgba(248, 219, 165, 0.14);
+ padding: clamp(36px, 6.5vw, 72px) clamp(20px, 5vw, 48px);
+}
+
+.gdesk-hero-inner {
+ max-width: 680px;
+ margin: 0 auto;
+ text-align: center;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+}
+
+.gdesk-kicker {
+ margin: 0 0 16px;
+ color: var(--guild-accent);
+ letter-spacing: 0.16em;
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.4;
+}
+
+.gdesk-hero h1 {
+ margin: 0 0 18px;
+ color: #f0cf92;
+ font-size: clamp(32px, 5vw, 52px);
+ font-weight: 800;
+ letter-spacing: -0.025em;
+ line-height: 1.2;
+ text-wrap: balance;
+}
+
+.gdesk-subtitle {
+ margin: 0 0 32px;
+ color: var(--guild-ink);
+ font-size: clamp(16px, 2vw, 19px);
+ line-height: 1.65;
+ max-width: 34em;
+}
+
+.gdesk-hero-actions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: center;
+ gap: 14px;
+ width: 100%;
+}
+
+/* Buttons & links: solid gold reserved strictly for hero primary CTA. */
+.gdesk-btn-primary {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ min-height: 50px;
+ padding: 12px 28px;
+ border-radius: 10px;
+ border: 1px solid var(--guild-accent);
+ background: var(--guild-accent);
+ color: var(--guild-on-accent);
+ font-size: 16px;
+ font-weight: 750;
+ line-height: 1.25;
+ text-decoration: none;
+ white-space: nowrap;
+ cursor: pointer;
+ transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.gdesk-btn-primary:hover {
+ background: var(--guild-hover);
+ border-color: var(--guild-hover);
+}
+
+.gdesk-btn-outline {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ min-height: 48px;
+ padding: 11px 22px;
+ border-radius: 10px;
+ border: 1px solid rgba(232, 188, 121, 0.36);
+ background: rgba(255, 255, 255, 0.02);
+ color: var(--guild-ink);
+ font-size: 16px;
+ font-weight: 600;
+ line-height: 1.25;
+ text-decoration: none;
+ white-space: nowrap;
+ cursor: pointer;
+ transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.gdesk-btn-outline:hover {
+ border-color: var(--guild-accent);
+ background: rgba(232, 188, 121, 0.08);
+ color: var(--guild-accent);
+}
+
+.gdesk-text-link {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ min-height: 44px;
+ color: var(--guild-accent);
+ font-size: 15px;
+ font-weight: 500;
+ text-decoration: none;
+ white-space: nowrap;
+ transition: color 0.15s ease;
+}
+
+.gdesk-text-link:hover {
+ color: var(--guild-hover);
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+
+.gdesk-inline-link {
+ color: var(--guild-accent);
+ text-decoration: underline;
+ text-underline-offset: 3px;
+}
+
+/* Shared section headers */
+.gdesk-section {
+ display: flex;
+ flex-direction: column;
+ gap: 18px;
+ min-width: 0;
+}
+
+.gdesk-section-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ flex-wrap: wrap;
+}
+
+.gdesk h2 {
+ margin: 0;
+ font-size: 22px;
+ font-weight: 700;
+ letter-spacing: -0.015em;
+ color: var(--guild-ink);
+ line-height: 1.35;
+ display: inline-flex;
+ align-items: center;
+ gap: 9px;
+}
+
+.gdesk h2 svg {
+ color: var(--guild-accent);
+ flex-shrink: 0;
+}
+
+/* 2. How it works */
+.gdesk-steps {
+ list-style: none;
+ margin: 0;
+ padding: 0;
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 16px;
+}
+
+.gdesk-step {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ padding: 24px 22px;
+ border-radius: 12px;
+ border: 1px solid var(--guild-line);
+ background: var(--guild-panel);
+ min-width: 0;
+}
+
+.gdesk-step-num {
+ display: inline-flex;
+ align-items: center;
+ width: fit-content;
+ padding-bottom: 6px;
+ border-bottom: 2px solid rgba(232, 188, 121, 0.45);
+ color: var(--guild-accent);
+ font-size: 15px;
+ font-weight: 750;
+ letter-spacing: 0.08em;
+ font-variant-numeric: tabular-nums;
+ line-height: 1.2;
+}
+
+.gdesk-step h3 {
+ margin: 2px 0 0;
+ font-size: 18px;
+ font-weight: 700;
+ color: var(--guild-ink);
+ line-height: 1.4;
+}
+
+.gdesk-step p {
+ margin: 0;
+ font-size: 15px;
+ color: var(--guild-muted);
+ line-height: 1.65;
+}
+
+/* 3. Secondary entry paths */
+.gdesk-paths {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: 14px;
+}
+
+.gdesk-path {
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ gap: 6px;
+ padding: 18px 18px 20px;
+ min-height: 118px;
+ min-width: 0;
+ border-radius: 12px;
+ border: 1px solid var(--guild-line);
+ background: var(--guild-panel);
+ color: var(--guild-ink);
+ text-decoration: none;
+ transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gdesk-path-top {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ width: 100%;
+ margin-bottom: 6px;
+}
+
+.gdesk-path-top svg:first-child {
+ color: var(--guild-accent);
+ flex-shrink: 0;
+}
+
+.gdesk-path-top svg:last-child {
+ color: var(--guild-muted);
+ flex-shrink: 0;
+ transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.gdesk-path strong {
+ font-size: 16px;
+ font-weight: 700;
+ color: var(--guild-ink);
+ line-height: 1.4;
+}
+
+.gdesk-path small {
+ font-size: 15px;
+ color: var(--guild-muted);
+ line-height: 1.5;
+}
+
+.gdesk-path:hover {
+ border-color: rgba(232, 188, 121, 0.5);
+ background: var(--guild-raised);
+}
+
+.gdesk-path:hover .gdesk-path-top svg:last-child {
+ color: var(--guild-accent);
+ transform: translate(1px, -1px);
+}
+
+/* 4. Merged AI Agent section */
+.gdesk-ai {
+ display: grid;
+ grid-template-columns: minmax(0, 1.35fr) auto;
+ align-items: center;
+ gap: 20px 32px;
+ padding: 28px;
+ border-radius: 16px;
+ border: 1px solid rgba(232, 188, 121, 0.24);
+ background: linear-gradient(180deg, #212023 0%, #1b1a1d 100%);
+}
+
+.gdesk-ai-copy {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ min-width: 0;
+}
+
+.gdesk-ai-copy p {
+ margin: 0;
+ font-size: 15px;
+ color: var(--guild-ink);
+ line-height: 1.65;
+}
+
+.gdesk-ai-copy .gdesk-ai-clients {
+ font-size: 15px;
+ color: var(--guild-muted);
+}
+
+.gdesk-ai-actions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 10px 12px;
+}
+
+.gdesk-ai-status {
+ flex-basis: 100%;
+ text-align: right;
+ font-size: 15px;
+ color: var(--guild-accent);
+}
+
+.gdesk-ai-status:empty {
+ display: none;
+}
+
+/* 5. My work & Guild forum */
+.gdesk-work,
+.gdesk-community {
+ padding-top: 32px;
+ border-top: 1px solid var(--guild-line);
+ min-width: 0;
+ display: flex;
+ flex-direction: column;
+ gap: 16px;
+}
+
+.gdesk-work > p,
+.gdesk-note {
+ margin: 0;
+ font-size: 15px;
+ color: var(--guild-muted);
+ line-height: 1.65;
+}
+
+.gdesk-work-guest {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 16px 24px;
+ flex-wrap: wrap;
+ padding: 22px 24px;
+ border-radius: 12px;
+ border: 1px solid var(--guild-line);
+ background: var(--guild-panel);
+}
+
+.gdesk-work-guest p {
+ margin: 6px 0 0;
+ font-size: 15px;
+ color: var(--guild-muted);
+ line-height: 1.6;
+}
+
+.gdesk .gn-section {
+ padding: 0;
+ max-width: none;
+ width: 100%;
+}
+
+.gdesk .gn-inbox {
+ margin: 12px 0 0;
+ padding: 16px;
+}
+
+.gdesk .gn-inbox h3 {
+ font-size: 15px;
+}
+
+.gdesk .gn-reply-item {
+ display: grid;
+ gap: 7px;
+ overflow-wrap: anywhere;
+}
+
+.gdesk .gn-reply-item button {
+ justify-self: start;
+}
+
+.gdesk .gn-top > div:first-child p {
+ display: none;
+}
+
+.gdesk .gn-top h2 {
+ font-size: 22px;
+}
+
+.gdesk-topics {
+ display: flex;
+ flex-direction: column;
+ border-radius: 12px;
+ border: 1px solid var(--guild-line);
+ background: var(--guild-panel);
+ overflow: hidden;
+}
+
+.gdesk-topics a {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ min-height: 52px;
+ padding: 14px 18px;
+ border-bottom: 1px solid var(--guild-line);
+ color: var(--guild-ink);
+ font-size: 15px;
+ line-height: 1.5;
+ text-decoration: none;
+ overflow-wrap: anywhere;
+ transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gdesk-topics a:last-child {
+ border-bottom: 0;
+}
+
+.gdesk-topics a:hover {
+ background: var(--guild-raised);
+ color: var(--guild-accent);
+}
+
+.gdesk-topics svg {
+ flex-shrink: 0;
+ color: var(--guild-muted);
+}
+
+.gdesk-topics a:hover svg {
+ color: var(--guild-accent);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+ .gdesk-paths {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+ }
+
+ .gdesk-ai {
+  grid-template-columns: 1fr;
+  gap: 18px;
+ }
+
+ .gdesk-ai-actions {
+  justify-content: flex-start;
+ }
+
+ .gdesk-ai-status {
+  text-align: left;
+ }
+}
+
+@media (max-width: 640px) {
+ .gdesk-main,
+ .guild-app .gdesk-main {
+  padding: 24px 16px 48px;
+  gap: 36px;
+ }
+
+ .gdesk-hero {
+  padding: 28px 18px;
+  border-radius: 14px;
+ }
+
+ .gdesk-hero-inner {
+  align-items: flex-start;
+  text-align: left;
+ }
+
+ .gdesk-subtitle {
+  margin-bottom: 24px;
+ }
+
+ .gdesk-hero-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+ }
+
+ .gdesk-hero-actions .gdesk-btn-primary,
+ .gdesk-hero-actions .gdesk-btn-outline {
+  width: 100%;
+  min-height: 48px;
+ }
+
+ .gdesk-steps {
+  grid-template-columns: 1fr;
+  gap: 12px;
+ }
+
+ .gdesk-step {
+  padding: 20px 18px;
+ }
+
+ .gdesk-path {
+  padding: 16px 14px;
+  min-height: 108px;
+ }
+
+ .gdesk-ai {
+  padding: 22px 18px;
+  border-radius: 14px;
+ }
+
+ .gdesk-ai-actions {
+  flex-direction: column;
+  align-items: stretch;
+ }
+
+ .gdesk-ai-actions .gdesk-btn-outline {
+  width: 100%;
+ }
+
+ .gdesk-ai-actions .gdesk-text-link {
+  justify-content: center;
+ }
+
+ .gdesk-work,
+ .gdesk-community {
+  padding-top: 24px;
+ }
+
+ .gdesk-work-guest {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 18px;
+ }
+
+ .gdesk-work-guest .gdesk-btn-outline {
+  width: 100%;
+ }
+
+ .gdesk-topics a {
+  padding: 14px 16px;
+ }
+
+ .gdesk .gn-inbox {
+  padding: 12px;
+ }
+}
+
+@media (max-width: 340px) {
+ .gdesk-paths {
+  grid-template-columns: 1fr;
+ }
+}
