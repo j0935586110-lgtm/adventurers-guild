@@ -271,13 +271,15 @@ export default function GuildMemberHub() {
     <a className="gm-btn" href="/">{text('回到冒險者公會','Go to the guild')}</a>
   </div></main>;
 
-  const trustBonus = useMemo(() => evaluateTrustBonus({
-    display_name: viewingSelf ? (displayNameDraft || identity?.display_name || '') : (identity?.display_name || ''),
-    github_login: viewingSelf ? draft.github_login : (showcase?.github_login || ''),
-    forum_username: viewingSelf ? draft.forum_username : (showcase?.forum_username || ''),
-    tagline: viewingSelf ? draft.tagline : (showcase?.tagline || ''),
-    featured_repositories: viewingSelf ? draft.featured_repositories : (showcase?.featured_repositories || []),
-  }), [viewingSelf, displayNameDraft, identity?.display_name, draft, showcase]);
+  // This inexpensive calculation is not a Hook; early loading/error returns are safe.
+  const trustSource = viewingSelf ? (draft ?? showcase) : showcase;
+  const trustBonus = evaluateTrustBonus({
+    display_name: (viewingSelf ? displayNameDraft : '') || identity?.display_name || '',
+    github_login: trustSource?.github_login ?? '',
+    forum_username: trustSource?.forum_username ?? '',
+    tagline: trustSource?.tagline ?? '',
+    featured_repositories: trustSource?.featured_repositories ?? [],
+  });
   return <main className="gm-root">
 
     <div className="gm-shell gm-main">
