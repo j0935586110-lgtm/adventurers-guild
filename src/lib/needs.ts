@@ -98,3 +98,21 @@ export async function isNeedChatBlocked(replyId:string):Promise<boolean>{
   .eq('reply_id',replyId).maybeSingle();
  if(error)throw err(error);return !!data;
 }
+
+export async function listExchangeEvents(replyId:string,userId:string,replySender:string):Promise<{other:string;messages:NeedChatMessage[]}>{
+ // Re-read accepted reply and parent owner under existing row-level security.
+ const {data:reply,error:re}=await supabase.from('guild_need_replies').select('id,need_id,sender_id,status').eq('id',replyId).single();
+ if(re||!reply||reply.status!=='accepted'||reply.sender_id!==replySender)throw new Error('合作尚未確認');
+ const {data:need,error:ne}=await supabase.from('guild_needs').select('owner_id').eq('id',reply.need_id).single();
+ if(ne||!need||![need.owner_id,reply.sender_id].includes(userId)||need.owner_id===reply.sender_id)throw new Error('無法確認合作身分');
+ const other=userId===need.owner_id?reply.sender_id:need.owner_id;
+ const messages:NeedChatMessage[]=[];
+ for(let offset=0;offset<1000;offset+=100){
+  const {data,error}=await supabase.from('guild_need_messages').select('id,reply_id,sender_id,content,created_at')
+   .eq('reply_id',replyId).like('content','guild.exchange.event/1:%').order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+99);
+  if(error)throw err(error);
+  messages.push(...((data||[]) as NeedChatMessage[]));
+  if((data||[]).length<100)return {other,messages};
+ }
+ throw new Error('交付紀錄超過安全讀取範圍');
+}

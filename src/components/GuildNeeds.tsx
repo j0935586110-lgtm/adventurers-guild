@@ -5,6 +5,8 @@ import {TAIWAN_CITIES} from '../lib/marketplace';
 import {NEED_CATEGORIES,listPublishedNeeds,listMyNeeds,createNeedDraft,publishNeed,closeNeed,
  replyToNeed,listMyReplies,decideReply,reportNeed,listNeedMessages,sendNeedMessage,blockNeedChat,isNeedChatBlocked,type NeedChatMessage,type GuildNeed,type GuildNeedReply,type NeedKind} from '../lib/needs';
 import './guild-needs.css';
+import GuildDelivery from './GuildDelivery';
+import {decodeDelivery} from '../../packages/exchange/delivery.mjs';
 import {readImport,IMPORT_KEY} from '../lib/listing-import.mjs';
 import {getMatchedLine} from '../lib/line-contact';
 import {fetchTrustProfiles,type TrustProfileSummary} from '../lib/trust-profiles';
@@ -337,11 +339,12 @@ export default function GuildNeeds({lang,onLogin,deskOnly=false}:{lang:Language;
       <p>{!chatLineLoaded?t('正在檢查聯絡設定…','Checking contact preferences…'):chatLine?t('對方已自願提供 LINE ID：','The other member opted to share LINE ID: '):t('對方尚未選擇交換 LINE，仍可使用站內私訊。','The other member has not opted in. You may continue chatting here.')}{chatLine&&<span className="gn-line-id"> {chatLine}</span>}</p>
       <a href="/me">{t('到我的會員資料設定是否分享自己的 LINE','Set my LINE sharing preference in profile')}</a>
     </div>}
+    {user&&<GuildDelivery key={chatReply.id+':'+user.id} replyId={chatReply.id} userId={user.id} replySender={chatReply.sender_id} blocked={chatBlocked} lang={lang}/>}
     <div className="gn-chat-messages" aria-live="polite">
      {chatMessages.length===0?<p>{t('目前還沒有訊息。','No messages yet.')}</p>:
       chatMessages.map(m=><div key={m.id} className={'gn-chat-line '+(m.sender_id===user?.id?'gn-chat-mine':'')}>
        <small>{m.sender_id===user?.id?t('我','Me'):t('對方','Other member')}</small>
-       <p>{m.content}</p>
+       <p>{decodeDelivery(m.content)?t('合作交付紀錄（詳見上方）','Delivery record (see above)'):m.content}</p>
       </div>)}
     </div>
     {chatBlocked?<p className="gn-error">{t('這個對話已封鎖，無法再傳訊息。','This conversation is blocked. New messages are disabled.')}</p>:

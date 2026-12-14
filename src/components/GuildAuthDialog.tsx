@@ -53,7 +53,7 @@ export function GuildAuthDialog({onClose}:{onClose:()=>void}) {
         ? await signUp(email,password,alias.trim() || '冒險者-'+crypto.randomUUID().slice(0,6))
         : await signIn(email,password);
       if (res.error) setMessage(res.error);
-      else if (res.confirmationRequired) {setConfirmed(true);setMessage('已寄出驗證信，請打開信箱確認後再登入。');}
+      else if ('confirmationRequired' in res && res.confirmationRequired) {setConfirmed(true);setMessage('已寄出驗證信，請打開信箱確認後再登入。');}
       else onClose();
     } catch(err) {setMessage(err instanceof Error?err.message:'登入發生問題');}
     finally {setBusy(false);}
