@@ -64,8 +64,13 @@ export const SERVICE_CATEGORIES = [
   '翻譯寫作',
   '教學家教',
   '餐飲外燴',
+  'AI Agent 服務',
   '其他',
 ];
+
+export function isAgentService(s: { category?: string | null }): boolean {
+  return s.category === 'AI Agent 服務';
+}
 
 export const TAIWAN_CITIES = [
   '台北市',

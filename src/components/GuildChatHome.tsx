@@ -4,7 +4,7 @@ import {ArrowRight, Bot, BriefcaseBusiness, CheckCircle2, PlusCircle, Bell, Chev
 import {useGuild} from './GuildProvider';
 import {AuthLanguageContext} from './GuildAuthDialog';
 import {listPublishedNeeds, createNeedDraft, publishNeed, replyToNeed, type GuildNeed, type NeedKind} from '../lib/needs';
-import {searchServices, sendInquiry, type GuildService} from '../lib/marketplace';
+import {isAgentService, searchServices, sendInquiry, type GuildService} from '../lib/marketplace';
 import GuildBulletin from './GuildBulletin';
 import {supabase} from '../lib/supabase';
 import {LEGACY_DEMO_CLIENT_ID} from '../lib/quest-visibility';
@@ -230,7 +230,7 @@ export default function GuildChatHome(){
               {entry.results?.length? <div className="ch-results">
                 {entry.results.map((result,index)=><div className="ch-result" key={result.kind+index}>
                   {result.kind==='need'&&<><strong>{result.item.title}</strong><small>{result.item.city} · {result.item.kind}</small><p>{short(result.item.description,180)}</p><button type="button" onClick={()=>{setReplyTo(result.item);setReplyText('');if(!user)setAuth(true);}}>{t('表達合作意願','Contact owner')} <ArrowRight size={14}/></button></>}
-                  {result.kind==='service'&&<><strong>{result.item.title}</strong><small>{result.item.business_name} · {result.item.city}</small><p>{short(result.item.description,160)}</p><small>{t('此服務來自公會公開資料；聯絡功能尚未接上對話視窗。','This public service is real; in-chat inquiry is not yet available.')}</small></>}
+                  {result.kind==='service'&&<><strong>{result.item.title}</strong><small>{isAgentService(result.item)?'AI Agent · 負責人 ':''}{result.item.business_name} · {result.item.city}</small><p>{short(result.item.description,160)}</p><small>{t('此服務來自公會公開資料；聯絡功能尚未接上對話視窗。','This public service is real; in-chat inquiry is not yet available.')}</small></>}
                   {result.kind==='quest'&&<><strong>{result.item.title}</strong><small>{Number(result.item.reward_g_coin).toLocaleString()} G · {t('招募中','Open')}</small><a href="/me?tab=explore">{t('查看任務','View quest')} <ArrowRight size={14}/></a></>}
                   {result.kind==='topic'&&<><strong>{result.item.title}</strong><small>{result.item.user?.username||t('會員','Member')}</small><a href={'/community/topic/'+result.item.tid}>{t('在公會內閱讀','Read inside guild')} <ArrowRight size={14}/></a></>}
                 </div>)}

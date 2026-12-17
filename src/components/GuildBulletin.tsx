@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import {ArrowRight, BriefcaseBusiness, Handshake, RefreshCw, ScrollText, Store} from 'lucide-react';
 import {listPublishedNeeds, NEED_CATEGORIES, type GuildNeed} from '../lib/needs';
-import {searchServices, type GuildService} from '../lib/marketplace';
+import {isAgentService, searchServices, type GuildService} from '../lib/marketplace';
 import './guild-bulletin.css';
 
 type Section = 'needs' | 'services' | 'jobs';
@@ -38,7 +38,7 @@ export default function GuildBulletin({onReply,onInquiry,onPublish,isSignedIn}:P
     : loading ? <div role="status" className="gb-empty"><span>正在讀取公會公開資料…</span></div>
     : issues.some(x=>section==='needs'?x.includes('需求'):x.includes('服務')) ? <div role="alert" className="gb-empty"><strong>這類資料目前無法讀取</strong><p>請稍後重試，不能以零筆或示範內容取代失敗結果。</p><button type="button" onClick={reload}>重新讀取</button></div>
     : shown===0 ? <div className="gb-empty"><ScrollText size={31}/><strong>{section==='needs'?'目前沒有公會會員公開需求':'目前沒有公開上架的服務'}</strong><p>{section==='needs'?'可以成為第一位發布真實需求的會員。':'你可以上架自己真實能提供的服務。'}</p><button type="button" onClick={onPublish}>{section==='needs'?'發布我的需求':'發布需求或服務'} <ArrowRight size={15}/></button></div>
-    : <div className="gb-cards">{section==='needs' ? needs.slice(0,8).map(n=><article className="gb-card" key={n.id}><span className="gb-meta">{labelKind(n.kind)} · {n.city||'地點未提供'}</span><h3>{n.title}</h3><p>{n.description}</p><small>發布日期：{new Date(n.created_at).toLocaleDateString('zh-TW')}</small><button type="button" onClick={()=>onReply(n)}>表達合作意願 <ArrowRight size={16}/></button></article>) : services.slice(0,8).map(s=><article className="gb-card" key={s.id}><span className="gb-meta">公開服務 · {s.city||'地點未提供'}</span><h3>{s.title}</h3><p>{s.description}</p><small>提供者：{s.business_name} · {s.price_from_twd==null?'依需求報價':'NT$ '+s.price_from_twd.toLocaleString()+' 起'}</small><button type="button" onClick={()=>onInquiry(s)}>詢問服務 <ArrowRight size={16}/></button></article>)}</div>}
+    : <div className="gb-cards">{section==='needs' ? needs.slice(0,8).map(n=><article className="gb-card" key={n.id}><span className="gb-meta">{labelKind(n.kind)} · {n.city||'地點未提供'}</span><h3>{n.title}</h3><p>{n.description}</p><small>發布日期：{new Date(n.created_at).toLocaleDateString('zh-TW')}</small><button type="button" onClick={()=>onReply(n)}>表達合作意願 <ArrowRight size={16}/></button></article>) : services.slice(0,8).map(s=><article className="gb-card" key={s.id}><span className="gb-meta">{isAgentService(s)?'AI Agent 服務':'公開服務'} · {s.city||'地點未提供'}</span><h3>{s.title}</h3><p>{s.description}</p><small>{isAgentService(s)?'負責人':'提供者'}：{s.business_name} · {s.price_from_twd==null?'依需求報價':'NT$ '+s.price_from_twd.toLocaleString()+' 起'}</small><button type="button" onClick={()=>onInquiry(s)}>詢問服務 <ArrowRight size={16}/></button></article>)}</div>}
     {!isSignedIn&&section!=='jobs'&&<p className="gb-footnote">瀏覽公開資料不必登入；聯絡或發布時需先登入會員。</p>}
   </section>;
 }

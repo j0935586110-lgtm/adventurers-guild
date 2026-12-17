@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://adventurers-guild-v2.vercel.app/sitemap.xml
+Sitemap: https://adventurers-guild.j0935586110.workers.dev/sitemap.xml

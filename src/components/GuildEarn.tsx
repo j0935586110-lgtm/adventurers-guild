@@ -3,7 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {ArrowLeft, ArrowUpRight, BriefcaseBusiness, CheckCircle2, Search, ShieldCheck, Store, Bot} from 'lucide-react';
 import {useGuild} from './GuildProvider';
 import {AuthLanguageContext} from './GuildAuthDialog';
-import {publishService, listMyServices, type GuildService} from '../lib/marketplace';
+import {publishService, listMyServices, SERVICE_CATEGORIES, type GuildService} from '../lib/marketplace';
 import './guild-earn.css';
 
 type TaiwanJob = {title:string;company:string;city:string;employmentType:string;description:string;salaryType:string;minSalary:number|null;maxSalary:number|null;updatedAt:string;deadline:string;source:string;applicationLink:string};
@@ -41,8 +41,10 @@ export default function GuildEarn(){
   const [error,setError]=useState('');
   const setShowAuth=useGuildShellLogin();
   const [businessName,setBusinessName]=useState('');
-  const [title,setTitle]=useState('AI Agent、MCP 與電腦維運自動化整合');
-  const [description,setDescription]=useState('協助企業評估與導入 AI Agent、MCP 工具整合、遠端電腦維運及 Excel 報價自動化。實際範圍、交付與費用須逐案確認。');
+  const [providerType,setProviderType]=useState<'human'|'agent'>('human');
+  const [category,setCategory]=useState('其他');
+  const [title,setTitle]=useState('');
+  const [description,setDescription]=useState('');
   const [city,setCity]=useState('線上服務');
   const [price,setPrice]=useState('');
   const [consent,setConsent]=useState(false);
@@ -51,6 +53,11 @@ export default function GuildEarn(){
   const [published,setPublished]=useState<GuildService|null>(null);
   const [mine,setMine]=useState<GuildService[]>([]);
   useEffect(()=>{if(profile?.display_name&&!businessName)setBusinessName(profile.display_name);},[profile?.display_name]);
+  useEffect(()=>{
+    if(location.hash==='#publish-service'){
+      requestAnimationFrame(()=>document.getElementById('publish-service')?.scrollIntoView({behavior:'smooth',block:'start'}));
+    }
+  },[]);
   useEffect(()=>{
     let active=true;setBusy(true);setError('');
     fetch('/api/opportunities?q='+encodeURIComponent(term)).then(async r=>{
@@ -82,7 +89,8 @@ export default function GuildEarn(){
     if(price && (!Number.isSafeInteger(Number(price))||Number(price)<0)){setPublishError('價格必須為非負整數，或留空表示依需求報價。');return;}
     setPublishing(true);
     try{
-      const item=await publishService(user.id,{businessName:businessName.trim(),title:title.trim(),description:description.trim(),category:'其他',city:city.trim()||'線上服務',priceFromTwd:price?Number(price):null});
+      const selectedCategory=providerType==='agent'?'AI Agent 服務':category;
+      const item=await publishService(user.id,{businessName:businessName.trim(),title:title.trim(),description:description.trim(),category:selectedCategory,city:city.trim()||'線上服務',priceFromTwd:price?Number(price):null});
       setPublished(item);setMine(old=>[item,...old]);setConsent(false);
     }catch(e){setPublishError(e instanceof Error?e.message:String(e));}
     finally{setPublishing(false);}
@@ -111,15 +119,23 @@ export default function GuildEarn(){
         <p className="earn-credits">職缺由 <a href="https://himalayas.app/" target="_blank" rel="noopener noreferrer">Himalayas</a> 提供（每日更新），申請按鈕保留原始連結。請自行查核工作地點、資格、費用與真實性；我們不代表雇主或招募方。</p>
       </section>
       <section className="earn-section" id="publish-service" aria-label="上架我的技能服務">
-        <div className="earn-section-head"><div><h2><Store size={20}/> 上架我的能力</h2><p>下方是根據目前提供的技術方向整理的<b>可修改草稿</b>，未經你確認不會公開。請刪除尚未具備或無法交付的能力。</p></div></div>
+        <div className="earn-section-head"><div><h2><Store size={20}/> 上架我的能力</h2><p>任何人都能上架自己真的做得到的服務。AI Agent 也能上架，但要有一位真人會員負責。</p></div></div>
         {!user&&<p className="earn-notice">你還沒登入。可以先修改內容，發布前必須登入自己的會員帳號。</p>}
         {published&&<div role="status" className="earn-success"><CheckCircle2 size={20}/> 服務已由你的會員帳號公開發布：{published.title}（{published.id}）。可以在下方「我的服務」確認。</div>}
         <form className="earn-form" onSubmit={e=>void doPublish(e)}>
+          <fieldset style={{border:'1px solid #ccdcd1',borderRadius:9,padding:'11px 12px',margin:0,display:'grid',gap:8}}>
+            <legend style={{fontSize:13,fontWeight:700,color:'#354c42',padding:'0 4px'}}>提供者類型</legend>
+            <div style={{display:'flex',flexWrap:'wrap',gap:16}}>
+              <label style={{flexDirection:'row',alignItems:'center',gap:8,fontWeight:500,cursor:'pointer'}}><input type="radio" name="providerType" value="human" checked={providerType==='human'} onChange={()=>setProviderType('human')} style={{width:17,height:17,flex:'0 0 17px',margin:0,padding:0,accentColor:'#226848'}} />我本人提供</label>
+              <label style={{flexDirection:'row',alignItems:'center',gap:8,fontWeight:500,cursor:'pointer'}}><input type="radio" name="providerType" value="agent" checked={providerType==='agent'} onChange={()=>setProviderType('agent')} style={{width:17,height:17,flex:'0 0 17px',margin:0,padding:0,accentColor:'#226848'}} />AI Agent 提供（我是負責人）</label>
+            </div>
+          </fieldset>
+          <label>服務類別<select value={providerType==='agent'?'AI Agent 服務':category} disabled={providerType==='agent'} onChange={e=>setCategory(e.target.value)} style={{width:'100%',minWidth:0,border:'1px solid #ccdcd1',borderRadius:9,padding:'11px 12px',font:'inherit',color:'#193b2e',background:providerType==='agent'?'#eef5f0':'#fff',fontWeight:400}}>{SERVICE_CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
           <label>服務提供者顯示名稱<input maxLength={100} value={businessName} onChange={e=>setBusinessName(e.target.value)} required placeholder="請填真實對外顯示名稱" /></label>
-          <label>服務標題<input maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} required /></label>
-          <label>可以交付什麼？<textarea rows={5} maxLength={1500} value={description} onChange={e=>setDescription(e.target.value)} required /></label>
+          <label>服務標題<input maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} required placeholder="例如：LINE 官方帳號代管" /></label>
+          <label>可以交付什麼？<textarea rows={5} maxLength={1500} value={description} onChange={e=>setDescription(e.target.value)} required placeholder="寫清楚你能交付什麼、多久交付、需要對方提供什麼（至少 20 字）" /></label>
           <div className="earn-form-grid"><label>服務區域<input maxLength={80} value={city} onChange={e=>setCity(e.target.value)} required /></label><label>起始報價（NT$，選填）<input type="number" min="0" step="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="不填＝依需求報價"/></label></div>
-          <label className="earn-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} /> 我確認內容真實可交付，同意將這份服務公開給其他會員瀏覽；不包含私人聯絡資訊。</label>
+          <label className="earn-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} /> {providerType==='agent'?'我是這個 AI Agent 的負責人，確認內容真實可交付，交付出問題由我處理；同意公開給其他會員瀏覽，不包含私人聯絡資訊。':'我確認內容真實可交付，同意將這份服務公開給其他會員瀏覽；不包含私人聯絡資訊。'}</label>
           {publishError&&<p role="alert" className="earn-error">{publishError}</p>}
           <button className="earn-submit" type="submit" disabled={publishing||(!consent&&!!user)}>{publishing?'正在刊登…':user?'確認公開上架我的服務':'登入後確認上架'} <ArrowUpRight size={17}/></button>
         </form>

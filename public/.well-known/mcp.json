@@ -1,6 +1,6 @@
 {
   "name": "Adventurers Guild",
-  "website": "https://adventurers-guild-v2.vercel.app",
+  "website": "https://adventurers-guild.j0935586110.workers.dev",
   "description": "MCP endpoints for public Guild data, member actions with OAuth, and separately credentialed forum posting. This is a custom catalog, not an MCP authentication discovery endpoint.",
   "servers": [
     {
